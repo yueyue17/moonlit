@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="月兔遗迹 Moonlit Ruins —— 蓝夜像素风平台动作游戏：收集月光碎片，唤醒三座封印，击败月之王，点亮月门回家。">
+<meta property="og:title" content="月兔遗迹 · Moonlit Ruins">
+<meta property="og:description" content="蓝夜像素风平台动作游戏 —— 一次按键的旅程。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+<title>月兔遗迹 · Moonlit Ruins</title>
+<style>
+  :root{
+    --ink:#101c3a; --deep:#0a1226; --moon:#dfeaff; --glass:#8fd0ff;
+    --gold:#ffd98a; --cyan:#7fd8ff; --rose:#ff9db8; --vine:#7fae9a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#0a1226;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  canvas{display:block}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;top:0;left:0;right:0;padding:14px 22px;pointer-events:none;
+       display:flex;justify-content:space-between;align-items:flex-start;
+       color:var(--moon);font-size:14px;letter-spacing:.05em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+  #hearts{display:flex;gap:4px;margin-bottom:6px}
+  .heart{width:20px;height:20px;filter:drop-shadow(0 0 4px rgba(255,120,150,.6))}
+  .heart.empty{opacity:.22;filter:none}
+  #weaponBox{display:flex;align-items:center;gap:8px;background:rgba(16,28,58,.55);
+    border:1px solid rgba(143,208,255,.3);border-radius:10px;padding:5px 12px;width:max-content;
+    backdrop-filter:blur(4px)}
+  #weaponBox .wicon{font-size:18px}
+  #weaponBox .wname{font-size:12px;color:var(--moon)}
+  #weaponBox .wkey{font-size:10px;color:rgba(223,234,255,.45);border:1px solid rgba(143,208,255,.3);
+    border-radius:4px;padding:1px 5px}
+  .res{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .res span{background:rgba(16,28,58,.55);border:1px solid rgba(143,208,255,.25);border-radius:10px;
+    padding:4px 12px;font-size:13px;backdrop-filter:blur(4px)}
+  .res b{color:var(--gold);font-weight:600}
+  .res .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:0;margin-right:6px}
+  #sealTracker{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+  .seal{width:22px;height:22px;transform:rotate(45deg);border:1.5px solid rgba(223,234,255,.4);
+    opacity:.35;transition:all .6s;border-radius:4px}
+  .seal.awake{opacity:1;border-color:#fff;background:linear-gradient(135deg,#bfe6ff,#ffd98a);
+    box-shadow:0 0 16px 4px rgba(127,216,255,.8)}
+  #dashBox{width:64px;height:5px;background:rgba(223,234,255,.15);border-radius:3px;overflow:hidden;margin-top:4px}
+  #dashFill{height:100%;width:100%;background:linear-gradient(90deg,#7fd8ff,#dfeaff);border-radius:3px}
+
+  #hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(223,234,255,.92);
+    font-size:13px;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.7);
+    background:rgba(10,18,38,.55);padding:7px 20px;border-radius:20px;border:1px solid rgba(143,208,255,.2);
+    backdrop-filter:blur(4px);white-space:nowrap}
+  #flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,60,80,.45));
+    opacity:0;pointer-events:none;transition:opacity .4s;z-index:5}
+  #toast{position:absolute;top:60px;left:50%;transform:translate(-50%,-12px);background:rgba(16,28,58,.92);
+    border:1px solid rgba(255,217,138,.55);color:var(--gold);border-radius:12px;padding:10px 22px;font-size:13px;
+    letter-spacing:.08em;opacity:0;pointer-events:none;transition:all .4s;z-index:15;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .setRow{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;
+    border-bottom:1px dashed rgba(143,208,255,.12);font-size:13.5px}
+  .setRow input[type=range]{width:180px;accent-color:#7fd8ff}
+  .setRow input[type=checkbox]{width:18px;height:18px;accent-color:#7fd8ff}
+  .setRow select{background:rgba(16,28,58,.8);color:var(--moon);border:1px solid rgba(143,208,255,.3);
+    border-radius:8px;padding:4px 10px;font-size:13px}
+  .setGroup{margin:14px 0 4px;font-size:12px;color:rgba(255,217,138,.75);letter-spacing:.15em}
+  .setNote{margin-top:14px;font-size:12px;color:rgba(223,234,255,.5);line-height:1.8}
+  .achv{display:flex;align-items:center;gap:8px;padding:8px 6px;
+    border-bottom:1px dashed rgba(143,208,255,.12);font-size:12.5px;color:rgba(223,234,255,.45)}
+  .achv.on{color:#ffe9b0}
+  .achv span{margin-left:auto;font-size:11px;color:rgba(223,234,255,.4)}
+
+  /* ---------- 暂停面板 ---------- */
+  #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(8,14,32,.7);backdrop-filter:blur(10px);z-index:10}
+  #overlay.show{display:flex}
+  #panel{width:min(740px,92vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(160deg,rgba(22,38,74,.97),rgba(12,22,48,.97));
+    border:1px solid rgba(143,208,255,.28);border-radius:18px;color:var(--moon);
+    box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 40px rgba(127,216,255,.08) inset}
+  #panel header{padding:18px 26px;border-bottom:1px solid rgba(143,208,255,.15);
+    display:flex;justify-content:space-between;align-items:baseline}
+  #panel header h2{font-size:18px;letter-spacing:.18em;font-weight:500;color:#f0f6ff}
+  #panel header span{font-size:11px;color:rgba(223,234,255,.5);letter-spacing:.12em}
+  #tabs{display:flex;gap:4px;padding:12px 26px 0}
+  #tabs button{flex:1;background:transparent;border:1px solid rgba(143,208,255,.16);border-bottom:none;
+    color:rgba(223,234,255,.55);padding:8px 0;font-size:13px;letter-spacing:.25em;cursor:pointer;
+    border-radius:10px 10px 0 0;transition:all .2s}
+  #tabs button.on{color:var(--gold);background:rgba(255,217,138,.07);border-color:rgba(255,217,138,.45)}
+  #page{flex:1;overflow-y:auto;padding:18px 28px 26px;min-height:280px}
+  #page::-webkit-scrollbar{width:6px}#page::-webkit-scrollbar-thumb{background:rgba(143,208,255,.3);border-radius:3px}
+  .log-item{padding:9px 4px;border-bottom:1px dashed rgba(143,208,255,.12);font-size:13.5px;line-height:1.65}
+  .log-item time{color:rgba(223,234,255,.4);font-size:11px;margin-right:10px}
+  .log-item.new{color:#ffe9b0}
+  .inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+  .inv-card{border:1px solid rgba(143,208,255,.18);border-radius:12px;padding:14px;
+    background:rgba(143,208,255,.045);transition:all .25s}
+  .inv-card:hover{border-color:rgba(255,217,138,.55);transform:translateY(-2px)}
+  .inv-card .ic{font-size:24px}
+  .inv-card h4{font-size:13px;margin:8px 0 4px;color:#f0f6ff}
+  .inv-card p{font-size:11.5px;color:rgba(223,234,255,.55);line-height:1.55}
+  .inv-card.equip{border-color:rgba(127,216,255,.4)}
+  .inv-card.empty{opacity:.32;border-style:dashed}
+  .jrow{display:flex;justify-content:space-between;padding:10px 4px;
+    border-bottom:1px dashed rgba(143,208,255,.12);font-size:13.5px}
+  .jrow b{color:var(--gold);font-weight:600}
+  .jnote{margin-top:16px;font-size:12.5px;color:rgba(223,234,255,.5);line-height:1.9;font-style:italic}
+  #resumeBtn{margin:0 28px 24px;padding:12px;background:linear-gradient(90deg,rgba(255,217,138,.15),rgba(255,217,138,.05));
+    border:1px solid rgba(255,217,138,.45);color:var(--gold);border-radius:10px;font-size:14px;
+    letter-spacing:.35em;cursor:pointer;transition:all .2s}
+  #resumeBtn:hover{background:rgba(255,217,138,.22);letter-spacing:.5em}
+
+  /* ---------- 背包 · 装备（合并界面） ---------- */
+  .eqNow{display:flex;align-items:center;gap:12px;background:rgba(255,217,138,.06);
+    border:1px solid rgba(255,217,138,.28);border-radius:10px;padding:10px 16px;margin-bottom:16px;font-size:13px}
+  .eqNow .eqLabel{color:rgba(223,234,255,.55);letter-spacing:.15em;font-size:12px}
+  .eqNow .eqBadge{color:var(--gold);font-size:14.5px}
+  .eqNow .eqHint{margin-left:auto;font-size:11px;color:rgba(223,234,255,.4)}
+  .inv-card .acts{margin-top:10px}
+  .inv-card .cnt{font-style:normal;font-size:10px;color:var(--gold);margin-left:5px;vertical-align:2px}
+  .inv-card.equipped{border-color:rgba(255,217,138,.6);box-shadow:inset 0 0 18px rgba(255,217,138,.08)}
+  .inv-card.k-weapon .ic{text-shadow:0 0 10px rgba(255,217,138,.5)}
+  button.act{background:rgba(127,216,255,.12);border:1px solid rgba(127,216,255,.45);color:#bfe6ff;
+    border-radius:8px;padding:5px 16px;font-size:12px;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+  button.act:hover{background:rgba(127,216,255,.26);border-color:#8fd0ff}
+  .eqOn{font-size:11.5px;color:var(--gold);letter-spacing:.12em}
+  .passive{font-size:11px;color:rgba(127,216,255,.65);letter-spacing:.12em}
+
+  /* ---------- 商店 ---------- */
+  #shopOv{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(8,14,32,.7);backdrop-filter:blur(10px);z-index:12}
+  #shopOv.show{display:flex}
+  #shopPanel{width:min(560px,92vw);max-height:84vh;overflow-y:auto;background:linear-gradient(160deg,rgba(34,28,20,.97),rgba(20,17,12,.97));
+    border:1px solid rgba(255,217,138,.35);border-radius:18px;color:var(--moon);box-shadow:0 24px 70px rgba(0,0,0,.6);padding:22px 26px}
+  #shopPanel::-webkit-scrollbar{width:6px}#shopPanel::-webkit-scrollbar-thumb{background:rgba(255,217,138,.3);border-radius:3px}
+  #shopPanel header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  #shopPanel header h2{font-size:18px;letter-spacing:.16em;color:var(--gold);font-weight:500}
+  #shopCarrots{font-size:14px;color:#ffb36b}
+  .shopSlogan{font-size:12px;color:rgba(223,234,255,.5);margin-bottom:14px;font-style:italic}
+  .good{display:flex;align-items:center;gap:14px;padding:13px 8px;border-bottom:1px dashed rgba(255,217,138,.16)}
+  .good.off{opacity:.5}
+  .good .gic{font-size:26px;width:42px;text-align:center;filter:drop-shadow(0 0 8px rgba(255,180,90,.45))}
+  .good .ginfo{flex:1}
+  .good h4{font-size:13.5px;color:#f0f6ff;margin-bottom:3px}
+  .good p{font-size:11.5px;color:rgba(223,234,255,.55);line-height:1.55}
+  .good .gbuy{text-align:right;min-width:86px}
+  .good .price{display:block;font-size:13px;color:#ffb36b;margin-bottom:7px}
+  .buyBtn{background:rgba(255,180,90,.14);border:1px solid rgba(255,180,90,.5);color:var(--gold);
+    border-radius:8px;padding:5px 18px;font-size:12.5px;letter-spacing:.15em;cursor:pointer;transition:all .2s}
+  .buyBtn:hover{background:rgba(255,180,90,.3);box-shadow:0 0 14px rgba(255,180,90,.25)}
+  .buyBtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .ownedTag{font-size:10px;color:rgba(127,216,255,.75);border:1px solid rgba(127,216,255,.3);
+    border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:1px}
+  #shopClose{margin-top:18px;width:100%;padding:11px;background:rgba(255,180,90,.08);
+    border:1px solid rgba(255,217,138,.4);color:var(--gold);border-radius:10px;font-size:13px;letter-spacing:.3em;cursor:pointer;transition:all .2s}
+  #shopClose:hover{background:rgba(255,180,90,.18)}
+
+  /* ---------- 开场 ---------- */
+  #intro{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:#0a1226 url("bg.png") center/cover no-repeat;transition:opacity 1.2s}
+  #intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,34,.5),rgba(8,14,34,.82))}
+  #intro.hide{opacity:0;pointer-events:none}
+  #introCard{position:relative;text-align:center;color:var(--moon);max-width:600px;padding:0 26px}
+  #introCard h1{font-size:38px;letter-spacing:.24em;font-weight:300;color:#f0f6ff;margin-bottom:6px;
+    text-shadow:0 0 30px rgba(127,216,255,.5)}
+  #introCard h1 em{font-style:normal;color:var(--gold)}
+  #introCard .sub{font-size:12px;letter-spacing:.55em;color:rgba(223,234,255,.55);margin-bottom:34px}
+  #introCard p{font-size:14.5px;line-height:2;color:rgba(223,234,255,.85);margin-bottom:12px}
+  #introCard .keys{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:26px 0 32px}
+  #introCard .key{border:1px solid rgba(143,208,255,.3);border-radius:8px;padding:6px 12px;font-size:12px;
+    color:rgba(223,234,255,.85);background:rgba(16,28,58,.45);backdrop-filter:blur(3px)}
+  #introCard .key b{color:var(--gold);margin-right:6px;font-weight:600}
+  #startBtn,#continueBtn{padding:14px 44px;font-size:15px;letter-spacing:.42em;background:rgba(10,18,38,.5);color:var(--gold);
+    border:1px solid rgba(255,217,138,.6);border-radius:30px;cursor:pointer;transition:all .3s}
+  #introCard .btns{display:flex;gap:14px;justify-content:center}
+  #startBtn:hover{background:rgba(255,217,138,.16);box-shadow:0 0 34px rgba(255,217,138,.3)}
+
+  /* ---------- 胜利 ---------- */
+  #win{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(8,14,32,.8);backdrop-filter:blur(8px)}
+  #win.show{display:flex}
+  #winCard{text-align:center;color:var(--moon)}
+  #winCard h1{font-size:32px;letter-spacing:.3em;font-weight:300;color:var(--gold);margin-bottom:14px}
+  #winCard p{font-size:14px;line-height:2;color:rgba(223,234,255,.8);margin-bottom:26px}
+  #winCard button{padding:11px 44px;font-size:14px;letter-spacing:.3em;background:transparent;color:var(--moon);
+    border:1px solid rgba(143,208,255,.5);border-radius:24px;cursor:pointer}
+  #winCard button:hover{background:rgba(143,208,255,.14)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div>
+      <div id="hearts"></div>
+      <div id="weaponBox"><span class="wicon" id="wIcon">🥕</span><span class="wname" id="wName">胡萝卜短剑</span><span class="wkey">K 换武器</span></div>
+    </div>
+    <div id="sealTracker">
+      <div class="seal" id="s0"></div><div class="seal" id="s1"></div><div class="seal" id="s2"></div>
+    </div>
+    <div class="res">
+      <span><span class="dot" style="background:var(--gold)"></span>月光碎片 <b id="rShard">0</b></span>
+      <span><span class="dot" style="background:#ff9d5c"></span>胡萝卜 <b id="rCarrot">0</b></span>
+      <span><span class="dot" style="background:var(--cyan)"></span>星辉宝石 <b id="rGem">0</b></span>
+      <span id="shieldStat" style="display:none"><span class="dot" style="background:#bfe6ff"></span>🛡 护罩 <b id="rShield">10</b>s</span>
+      <div id="dashBox"><div id="dashFill"></div></div>
+    </div>
+  </div>
+  <div id="hint"></div>
+  <div id="flash"></div>
+  <div id="toast"></div>
+
+  <div id="overlay">
+    <div id="panel">
+      <header><h2 id="panelTitle">旅 程</h2><span>MOONLIT RUINS · 已暂停</span></header>
+      <div id="tabs">
+        <button data-t="journey" class="on">旅程</button>
+        <button data-t="log">日志</button>
+        <button data-t="inv">背包 · 装备</button>
+        <button data-t="settings">设置</button>
+      </div>
+      <div id="page"></div>
+      <button id="resumeBtn">继续旅程 · ESC</button>
+    </div>
+  </div>
+
+  <div id="intro">
+    <div id="introCard">
+      <h1>月兔<em>遗迹</em></h1>
+      <div class="sub">MOONLIT RUINS · 蓝夜之下</div>
+      <p>你是一只从月辉中醒来的小兔子。蓝夜的遗迹深处，<b style="color:var(--cyan)">三座月之封印</b>沉睡已久。</p>
+      <p>沿路收集月光碎片与<b style="color:#ffb36b">胡萝卜</b>——胡萝卜是硬通货，去<b style="color:#ffb36b">月痕杂货铺</b>可以换生命药水与更强的武器。</p>
+      <p>打开月宝匣获得武器装备，在<b style="color:var(--gold)">背包 · 装备</b>页一键换装，<b style="color:var(--gold)">唤醒三座封印，点亮回家的传送门</b>。</p>
+      <div class="keys">
+        <span class="key"><b>A / D</b>移动</span><span class="key"><b>SPACE</b>跳跃 / 二段跳</span>
+        <span class="key"><b>J</b>攻击 · ↑↓瞄准</span><span class="key"><b>K</b>切换武器</span>
+        <span class="key"><b>H</b>喝药水</span><span class="key"><b>SHIFT</b>冲刺</span>
+        <span class="key"><b>Q</b>藤蔓束缚</span><span class="key"><b>F</b>护罩 · 3🥕</span>
+        <span class="key"><b>E</b>交互 / 商店</span>
+        <span class="key"><b>TAB</b>背包 · 装备</span>
+      </div>
+      <div class="btns">
+        <button id="startBtn">开 始</button>
+        <button id="continueBtn" style="display:none">继续旅程</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shopOv">
+    <div id="shopPanel">
+      <header><h2 id="shopName">月痕杂货铺</h2><span id="shopCarrots">🥕 0</span></header>
+      <p class="shopSlogan">"胡萝卜才是硬通货，小兔子。" —— 商人兔</p>
+      <div id="goods"></div>
+      <button id="shopClose">打烊 · ESC</button>
+    </div>
+  </div>
+
+  <div id="win">
+    <div id="winCard">
+      <h1>月 门 已 开</h1>
+      <p id="winStats"></p>
+      <button id="againBtn">再玩一次</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================================================================
+   月兔遗迹 MOONLIT RUINS —— 轻动作 · 平台跳跃 · 装备收集
+   手感标定（针对旧版"跳不上平台/灵敏度过高"重做）：
+   · 跳跃高度 ≈ 175px，关卡垂直间距全部 ≤ 110px
+   · 土狼时间 8 帧 + 跳跃缓冲 8 帧，二段跳常驻
+   · 加速度/最大速度下调，空中操控更稳
+   ================================================================ */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
+function resize(){ W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR;
+  cv.style.width = W+"px"; cv.style.height = H+"px"; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener("resize", resize); resize();
+
+/* ---------------- 世界常量（重新标定） ---------------- */
+const GRAV = 0.40, GRAV_MAX = 13;
+const MOVE = 0.62, MAXVX = 3.9;          // 旧版 0.9/4.6 → 手感更稳
+const FRICT = 0.78, AIRCTL = 0.90;
+const JUMP = -11.6, DJUMP = -10.0;       // 跳跃高度 ≈ 168px，二段跳再 +125px
+const WORLD_W = 6300, WORLD_H = 1650;
+const bgImg = new Image(); bgImg.src = "bg.png";   // 文件夹内的蓝色像素遗迹背景
+/* 像素小兔精灵（生图接入）：把生成的精灵图转为 base64 填入即可自动启用，null 时使用原版程序绘制小兔 */
+const RABBIT_SRC = null;
+let rabbitFrames = null;
+if(RABBIT_SRC){
+  const rImg = new Image();
+  rImg.onload = () => { try{ rabbitFrames = buildRabbitFrames(rImg); }catch(e){ rabbitFrames = null; } };
+  rImg.onerror = () => { rabbitFrames = null; };
+  rImg.src = RABBIT_SRC;
+}
+
+/* ---------------- 全局状态 ---------------- */
+const G = {
+  shards: 0, gems: 0, carrots: 0,
+  seals: [false, false, false],
+  log: [],
+  inv: [{id:"sword", icon:"🥕", name:"胡萝卜短剑", desc:"最初的伙伴——一根特别硬的胡萝卜。", kind:"weapon"}],
+  weapons: ["sword"], wIndex: 0,   // 已拥有武器的 id 列表
+  shopOpen: null,                  // 当前打开的商店
+  kills: 0, deaths: 0, carrotsTotal: 0, potionsUsed: 0, buys: 0, shieldUsed: 0,
+  settings: { volume: 1, shake: true, shieldFx: true, speed: 1, invincible: false, halfDamage: false },
+  playTime: 0, paused: false, started: false,
+  shake: 0, won: false, hitFlash: 0,
+};
+function addLog(text){
+  const mm = String(Math.floor(G.playTime/60)).padStart(2,"0"), ss = String(Math.floor(G.playTime%60)).padStart(2,"0");
+  G.log.unshift({t:`${mm}:${ss}`, text, fresh:true});
+  if(G.log.length > 80) G.log.pop();
+}
+function hasItem(id){ return G.inv.some(i => i.id === id); }
+function giveItem(id, icon, name, desc, kind){
+  if(hasItem(id)) return;
+  const def = ITEM_DEFS[id] || {};
+  const it = {id, icon: icon || def.icon, name: name || def.name,
+              desc: desc || def.desc, kind: kind || def.kind || "misc"};
+  G.inv.push(it);
+  if(it.kind === "weapon" && !G.weapons.includes(id)){
+    G.weapons.push(id);
+    if(G.weapons.length >= 4) award("arsenal");
+  }
+  addLog(`获得${it.kind === "weapon" ? "武器" : it.kind === "gear" ? "装备" : it.kind === "use" ? "消耗品" : "物品"} —— ${it.name}`);
+  burst(P.x, P.y - 20, 24, "#ffd98a", 3.5); floatText(P.x, P.y - 44, `✦ ${it.icon} ${it.name}`, "#ffd98a");
+  updateHUD();
+}
+function addCarrots(n){
+  G.carrots += n; G.carrotsTotal += n;
+  if(G.carrotsTotal >= 50) award("carrot50");
+  if(G.carrots >= 100) award("rich");
+  updateHUD();
+}
+
+/* ---------------- 音效（WebAudio 极简合成） ---------------- */
+let AC = null;
+function initAudio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function sfx(freq, dur=0.08, type="sine", vol=0.10, slide=0){
+  if(!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  g.gain.setValueAtTime(vol * (G.settings ? G.settings.volume : 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SFX = {
+  jump : () => sfx(420, .12, "square", .07, 260),
+  djump: () => sfx(560, .14, "square", .07, 340),
+  dash : () => sfx(240, .16, "sawtooth", .06, 320),
+  swing: () => sfx(300, .07, "triangle", .09, -160),
+  shoot: () => sfx(720, .10, "sine", .08, -280),
+  hit  : () => sfx(160, .14, "sawtooth", .12, -80),
+  kill : () => sfx(500, .18, "triangle", .10, -320),
+  pickup:() => sfx(880, .08, "sine", .08, 220),
+  gem  : () => sfx(1040, .16, "sine", .09, 420),
+  chest: () => sfx(520, .25, "triangle", .10, 260),
+  seal : () => { sfx(660, .5, "sine", .12, 220); setTimeout(()=>sfx(880, .6, "sine", .10, 220), 160); },
+  hurt : () => sfx(140, .2, "sawtooth", .14, -60),
+  heal : () => sfx(600, .18, "sine", .09, 300),
+};
+
+/* ---------------- 输入 ---------------- */
+const keys = {}, pressed = {};
+addEventListener("keydown", e => {
+  if(e.code === "Tab"){ e.preventDefault(); if(G.shopOpen){ closeShop(); return; } togglePause(); return; }
+  if(G.shopOpen){                       // 商店打开时冻结输入，ESC/E 打烊
+    keys[e.code] = true;
+    if(e.code === "Escape" || e.code === "KeyE") closeShop();
+    if(["Space","ArrowUp","ArrowDown"].includes(e.code)) e.preventDefault();
+    return;
+  }
+  if(e.code === "Escape" && G.started && !G.won){ togglePause(); return; }
+  if(!keys[e.code]) pressed[e.code] = true;
+  keys[e.code] = true;
+  if(["Space","ArrowUp","ArrowDown"].includes(e.code)) e.preventDefault();
+  if(G.paused || !G.started || G.won) return;
+  if(e.code === "KeyJ") tryAttack();
+  if(e.code === "KeyQ") tryBind();
+  if(e.code === "KeyE") tryInteract();
+  if(e.code === "KeyK") switchWeapon();
+  if(e.code === "KeyH") usePotion();
+  if(e.code === "KeyF") tryShield();
+});
+addEventListener("keyup", e => keys[e.code] = false);
+
+/* ---------------- 平台 / 关卡数据（间距全部重新标定，垂直 ≤ 110px） ---------------- */
+const PLATFORMS = [
+  // Z0 起始广场（安全区，无敌人）
+  {x:-100, y:1450, w:1010, h:90,  kind:"stone"},
+  {x:600,  y:1250, w:200,  h:22,  kind:"glass"},     // 隐藏高台 → 宝箱5
+  {x:950,  y:1390, w:210,  h:22,  kind:"glass"},
+  {x:1220, y:1320, w:210,  h:22,  kind:"glass"},
+  // Z1 低层遗迹
+  {x:1450, y:1330, w:500,  h:80,  kind:"stone"},    // 敌人巡逻台 + 宝箱1
+  {x:1820, y:1240, w:210,  h:22,  kind:"glass"},
+  {x:2080, y:1170, w:210,  h:22,  kind:"glass"},
+  // Z2 藤蔓林
+  {x:2350, y:1100, w:270,  h:24,  kind:"vine"},
+  {x:2450, y:850,  w:190,  h:22,  kind:"vine"},     // 高枝 → 宝箱2
+  {x:2700, y:1030, w:250,  h:22,  kind:"glass"},
+  {x:2700, y:760,  w:170,  h:22,  kind:"glass"},     // 宝石高台
+  {x:3050, y:1000, w:310,  h:34,  kind:"stone"},    // 封印①
+  {x:3400, y:1080, w:230,  h:22,  kind:"vine"},
+  {x:3650, y:1000, w:230,  h:22,  kind:"glass"},
+  // Z3 断桥高塔
+  {x:3950, y:920,  w:270,  h:22,  kind:"glass"},
+  {x:4250, y:830,  w:250,  h:22,  kind:"glass"},    // 宝箱3
+  {x:4500, y:760,  w:330,  h:34,  kind:"stone"},     // 封印②
+  {x:4800, y:680,  w:230,  h:22,  kind:"glass"},
+  // Z4 王座台地
+  {x:5100, y:640,  w:270,  h:24,  kind:"vine"},
+  {x:5400, y:580,  w:290,  h:36,  kind:"stone"},    // 封印③
+  {x:5750, y:520,  w:230,  h:22,  kind:"glass"},
+  {x:5950, y:470,  w:340,  h:44,  kind:"stone"},    // 传送门
+];
+const ANCHORS = [
+  {x:2500, y:960}, {x:2860, y:700}, {x:3350, y:880},
+  {x:3900, y:720}, {x:4470, y:580}, {x:5050, y:540},
+];
+const SEALS = [
+  {x:3200, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
+  {x:4660, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
+  {x:5540, y:522,  name:"折射月封印", sub:"Seal of Refraction", cost:24, done:false, glow:0},
+];
+const PORTAL = {x:6140, y:400, active:false, t:0};
+const CHECKPOINTS = [
+  {x:200,  y:1410, on:true,  name:"月痕广场"},
+  {x:1600, y:1290, on:false, name:"低层遗迹"},
+  {x:3200, y:960,  on:false, name:"藤蔓林"},
+  {x:4000, y:880,  on:false, name:"断桥"},
+  {x:5450, y:540,  on:false, name:"王座台地"},
+];
+const CHESTS = [
+  {x:700,  y:1212, item:"staff", opened:false},  // 600,1250 平台
+  {x:1580, y:1292, item:"bag",   opened:false},  // 1450 石台
+  {x:2500, y:812,  item:"cape",  opened:false},  // 2450 高枝
+  {x:4320, y:792,  item:"boots", opened:false},  // 4250 玻璃桥
+  {x:6000, y:432,  item:"amulet",opened:false},  // 5950 门台（原 x5900 悬在台缘外，几乎够不到）
+];
+const ITEM_DEFS = {
+  sword:    {icon:"🥕", name:"胡萝卜短剑", desc:"最初的伙伴——一根特别硬的胡萝卜。", kind:"weapon"},
+  staff :   {icon:"🪄", name:"月光法杖", desc:"按 J 发射星辉弹，远程消耗。K 切换武器。", kind:"weapon"},
+  dagger:   {icon:"✨", name:"星辉匕首", desc:"攻速极快的近战匕首，贴身缠斗的好伙伴。", kind:"weapon"},
+  moonblade:{icon:"🌙", name:"月痕长刀", desc:"沉重而锋利，一击可斩碎最硬的月泥。", kind:"weapon"},
+  potion:   {icon:"🧪", name:"生命药水", desc:"月光凝成的露水，使用后回复 2 点生命（H）。", kind:"use"},
+  bag   :   {icon:"🥡", name:"胡萝卜袋", desc:"近战伤害翻倍——袋子里总有更硬的胡萝卜。", kind:"gear"},
+  cape  :   {icon:"🧣", name:"风之披风", desc:"空中按住 SPACE 滑翔，缓缓下落。", kind:"gear"},
+  boots :   {icon:"🥾", name:"星尘靴", desc:"冲刺冷却减半，且冲刺可以撞伤敌人。", kind:"gear"},
+  amulet:   {icon:"📿", name:"月兔护符", desc:"生命上限 +2，并获得两点治疗。", kind:"gear"},
+};
+const WEAPON_DEFS = {
+  sword:    {icon:"🥕", name:"胡萝卜短剑", melee:true, dmg:1, cd:26, swing:.16, range:48},
+  staff:    {icon:"🪄", name:"月光法杖", ranged:true, dmg:1, cd:8, shootCd:34, projVx:7.5, projColor:"#9fd8ff"},
+  dagger:   {icon:"✨", name:"星辉匕首", melee:true, dmg:1, cd:13, swing:.11, range:40},
+  moonblade:{icon:"🌙", name:"月痕长刀", melee:true, dmg:3, cd:44, swing:.22, range:58},
+};
+/* ---------------- 商店（胡萝卜是硬通货） ---------------- */
+const SHOP_GOODS = [
+  {id:"potion",    price:15},
+  {id:"dagger",    price:60},
+  {id:"moonblade", price:95},
+];
+const SHOPS = [
+  {x:480,  y:1450, name:"月痕杂货铺"},
+  {x:4060, y:920,  name:"断桥月亮摊"},
+];
+function scatter(type, pts){ return pts.map(([x,y]) => ({x, y, type, taken:false, bob:Math.random()*6.28})); }
+/* 敌人掉落的胡萝卜：向下寻落到最近的平台顶，避免悬在半空拿不到 */
+function dropCarrots(e, n){
+  for(let i = 0; i < n; i++){
+    const x = e.x + (Math.random()-.5)*44;
+    let landY = null;
+    for(const pl of PLATFORMS)
+      if(x > pl.x && x < pl.x + pl.w && pl.y >= e.y - 6 && (landY === null || pl.y < landY)) landY = pl.y;
+    PICKUPS.push({x, y: landY === null ? e.y - 8 : landY - 14, type:"carrot", taken:false, bob:Math.random()*6.28});
+  }
+}
+const PICKUPS = [
+  ...scatter("shard", [[500,1400],[800,1390],[1000,1340],[1300,1270],[1600,1280],[1900,1200],
+    [2150,1130],[2400,1060],[2600,990],[2800,970],[3150,950],[3450,1040],[3700,960],
+    [4000,880],[4300,790],[4550,720],[4850,640],[5150,600],[5450,540],[5800,480],
+    [2500,800],[2700,720],[340,1390],[1750,1230],[3950,860],[4700,700],[5250,580],
+    [380,1438],[700,1438],[1050,1378],[1390,1308],[1720,1318],[2000,1228],[2280,1158],
+    [2560,1088],[2900,1018],[2800,748],[3300,988],[3600,1068],[3750,988],[4150,908],
+    [4400,818],[4750,748],[5000,668],[5300,628],[5650,568],[6200,458]]),
+  ...scatter("gem",   [[700,1210],[2750,720],[2900,700],[4600,660],[5300,560],[6060,430]]),
+  ...scatter("carrot",[[530,1438],[880,1438],[700,1238],[1100,1378],[1330,1308],[1580,1318],
+    [1900,1228],[2150,1158],[2420,1088],[2760,1018],[3120,988],[3480,1068],[3720,988],
+    [4180,898],[4330,818],[4650,748],[4870,668],[5160,628],[5460,568],[5820,508]]),
+];
+/* 胡萝卜田：走近即摘，20 秒后重新长出（可再生货币来源） */
+const PATCHES = [
+  {x:320,  y:1440, ready:true, t:0}, {x:780,  y:1440, ready:true, t:0},
+  {x:1060, y:1380, ready:true, t:0}, {x:1700, y:1320, ready:true, t:0},
+  {x:2180, y:1160, ready:true, t:0}, {x:2850, y:1020, ready:true, t:0},
+  {x:3300, y:990,  ready:true, t:0}, {x:4150, y:910,  ready:true, t:0},
+  {x:4400, y:820,  ready:true, t:0}, {x:4900, y:670,  ready:true, t:0},
+  {x:5640, y:570,  ready:true, t:0},
+];
+/* 敌人：四种类型，四种攻击方式
+   slime 月泥（巡逻接触） / moth 幽光蝶（俯冲） / sentinel 石卫（远程弹幕） / shroom 刺菇（固定陷阱） */
+const ENEMIES = [
+  {type:"slime",    x:1650, y:1302, minX:1480, maxX:1920, hp:2, alive:true, t:0, dir:1},
+  {type:"slime",    x:3150, y:972,  minX:3070, maxX:3330, hp:2, alive:true, t:2, dir:-1},
+  {type:"slime",    x:4580, y:732,  minX:4520, maxX:4800, hp:3, alive:true, t:4, dir:1},
+  {type:"moth",     x:2500, y:980,  bx:2500, by:980, hp:2, alive:true, t:0,  dive:0},
+  {type:"moth",     x:3300, y:900,  bx:3300, by:900, hp:2, alive:true, t:2,  dive:0},
+  {type:"moth",     x:4700, y:640,  bx:4700, by:640, hp:3, alive:true, t:4,  dive:0},
+  {type:"sentinel", x:4300, y:800,  hp:3, alive:true, t:0,  cd:120},
+  {type:"sentinel", x:5560, y:540,  hp:3, alive:true, t:3,  cd:60},
+  {type:"shroom",   x:1500, y:1310, hp:1, alive:true, t:0},
+  {type:"shroom",   x:2100, y:1150, hp:1, alive:true, t:1},
+  {type:"shroom",   x:3420, y:1062, hp:1, alive:true, t:2},
+  {type:"shroom",   x:3680, y:982,  hp:1, alive:true, t:3},
+  {type:"shroom",   x:5430, y:562,  hp:1, alive:true, t:4},
+];
+
+const ENEMY_ORIGIN_COUNT = ENEMIES.length;    // 存档基准（召唤物不计）
+const PICKUP_ORIGIN_COUNT = PICKUPS.length;   // 存档基准（战斗掉落不计）
+
+/* ---------------- Boss：月之王（三阶段，守在月门前） ---------------- */
+const BOSS = {
+  active: false, defeated: false,
+  hp: 30, maxHp: 30,
+  x: 6100, y: 370, t: 0, phase: 1,
+  cd: 100, mode: "hover", modeT: 0, hitT: 0, dashV: {x:0, y:0},
+};
+function summonSlime(x){
+  ENEMIES.push({type:"slime", x, y:442, minX:x-60, maxX:x+60, hp:2, alive:true, t:0, dir:1, summoned:true});
+  burst(x, 442, 14, "#9fd8b8", 2.5);
+}
+function ringShot(n, spd){
+  for(let i = 0; i < n; i++){
+    const a = i/n*6.28 + BOSS.t;
+    projs.push({x:BOSS.x, y:BOSS.y, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd, from:"e", dmg:1, life:230, color:"#c9a0ff"});
+  }
+  burst(BOSS.x, BOSS.y, 10, "#c9a0ff", 2);
+}
+function damageBoss(dmg, dir){
+  if(!BOSS.active || BOSS.defeated) return;
+  BOSS.hp -= dmg; BOSS.hitT = 10;
+  burst(BOSS.x, BOSS.y, 12, "#e8d8ff", 3); SFX.hit();
+  if(dir) BOSS.x += dir*4;
+  if(BOSS.hp <= 0){
+    BOSS.defeated = true; BOSS.active = false;
+    SFX.kill(); G.shake = 18; award("boss");
+    burst(BOSS.x, BOSS.y, 80, "#ffd98a", 5); burst(BOSS.x, BOSS.y, 40, "#c9a0ff", 4);
+    G.shards += 15;
+    ENEMIES.forEach(e => { if(e.summoned && e.alive){ e.alive = false; burst(e.x, e.y, 10, "#9fd8b8", 2); } });
+    PORTAL.active = true;
+    floatText(BOSS.x, BOSS.y - 30, "+15 月光碎片", "#ffd98a");
+    addLog("👑 月之王崩解成漫天光尘！月门完全开启了——走吧，回家。");
+    saveGame(); updateHUD();
+  }
+}
+function stepBoss(){
+  if(!BOSS.active || BOSS.defeated) return;
+  BOSS.t += 1/60;
+  if(BOSS.hitT > 0) BOSS.hitT--;
+  const ph = BOSS.hp > 20 ? 1 : BOSS.hp > 10 ? 2 : 3;
+  if(ph !== BOSS.phase){
+    BOSS.phase = ph;
+    G.shake = 10; SFX.seal();
+    burst(BOSS.x, BOSS.y, 40, ph === 2 ? "#c9a0ff" : "#ff8fa8", 4);
+    addLog(ph === 2 ? "👑 月之王怒吼——召唤月泥卫士！" : "👑 月之王进入狂暴，月色染成赤红！");
+  }
+  BOSS.cd--;
+  if(BOSS.mode === "hover"){
+    BOSS.x = 6100 + Math.sin(BOSS.t*.8)*70;
+    BOSS.y = 370 + Math.sin(BOSS.t*1.4)*26;
+    if(BOSS.cd <= 0){
+      if(ph === 3 && Math.random() < .55){
+        const d = Math.hypot(P.x - BOSS.x, P.y - BOSS.y) || 1;
+        BOSS.mode = "dash"; BOSS.modeT = 50;
+        BOSS.dashV = {x:(P.x-BOSS.x)/d*6.6, y:(P.y-BOSS.y)/d*6.6};
+        SFX.dash(); G.shake = 6;
+      } else {
+        if(ph === 1) ringShot(8, 2.5);                       // 一阶段：环扫弹幕
+        else if(ph === 2){                                   // 二阶段：召唤月泥卫士
+          if(ENEMIES.filter(e => e.alive && e.summoned).length < 2){
+            summonSlime(6020); summonSlime(6160);
+            addLog("月泥卫士从月光中凝聚而出！");
+          } else ringShot(10, 2.8);
+        } else ringShot(12, 3.1);                            // 三阶段：更密的狂暴弹幕
+        SFX.shoot();
+      }
+      BOSS.cd = ph === 1 ? 115 : ph === 2 ? 105 : 88;
+    }
+  } else {
+    BOSS.modeT--;
+    BOSS.x += BOSS.dashV.x; BOSS.y += BOSS.dashV.y;
+    parts.push({x:BOSS.x+(Math.random()-.5)*20, y:BOSS.y+(Math.random()-.5)*20, vx:0, vy:0, life:.4, color:"#c9a0ff", size:3});
+    if(Math.hypot(P.x - BOSS.x, P.y - BOSS.y) < 44 && P.hurtT <= 0 && P.dashT <= 0) hurt(2, Math.sign(P.x - BOSS.x) || 1);
+    if(BOSS.modeT <= 0 || BOSS.x < 5900 || BOSS.x > 6270 || BOSS.y < 300 || BOSS.y > 450){
+      BOSS.mode = "hover"; BOSS.cd = 80;
+    }
+  }
+  if(BOSS.mode === "hover" && Math.hypot(P.x - BOSS.x, P.y - BOSS.y) < 40 && P.hurtT <= 0 && P.dashT <= 0)
+    hurt(1, Math.sign(P.x - BOSS.x) || 1);
+}
+
+/* ---------------- 玩家（小兔子） ---------------- */
+const P = {
+  x:200, y:1400, vx:0, vy:0, w:26, h:34,
+  face:1, grounded:false, jumps:0,
+  atkT:0, atkCd:0, shootCd:0, dashT:0, dashCd:0, dashMax:35,
+  bind:null, hurtT:0, coyote:0, jumpBuf:0, gliding:false,
+  shieldT:0, absorbCd:0,
+  hp:5, maxHp:5, spawnX:200, spawnY:1410, landT:0,
+};
+let camX = 0, camY = 0;
+let parts = [], texts = [], projs = [];
+
+function burst(x, y, n, color, spd=3){
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = Math.random()*spd;
+    parts.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 1, life:1, color, size:1.5+Math.random()*2.5});
+  }
+}
+function floatText(x, y, str, color="#fff"){
+  texts.push({x, y, str, color, life:1.4});
+}
+function dust(x, y, n=5){
+  for(let i=0;i<n;i++)
+    parts.push({x:x+(Math.random()-.5)*14, y, vx:(Math.random()-.5)*1.6, vy:-Math.random()*1.2,
+      life:.6, color:"rgba(180,200,235,.8)", size:2+Math.random()*2});
+}
+
+/* ---------------- 战斗 / 交互 ---------------- */
+function curWeapon(){ return G.weapons[G.wIndex]; }
+function curWeaponDef(){ return WEAPON_DEFS[curWeapon()] || WEAPON_DEFS.sword; }
+/* 远程武器瞄准：↑/↓（或 W/S）+ 移动键组合出多向弹道（Contra 式） */
+function aimVector(){
+  const left = keys["KeyA"] || keys["ArrowLeft"], right = keys["KeyD"] || keys["ArrowRight"];
+  const up = keys["KeyW"] || keys["ArrowUp"], down = keys["KeyS"] || keys["ArrowDown"];
+  let ax = P.face, ay = 0;
+  if(up){ ay = -1; if(!left && !right) ax = 0; }          // 竖直上 / 移动中斜上
+  else if(down){
+    ay = 1;
+    if(P.grounded) ay = .55;                              // 地面：斜下射击
+    else if(!left && !right) ax = 0;                      // 空中：竖直向下
+  }
+  const len = Math.hypot(ax, ay) || 1;
+  return { x: ax/len, y: ay/len };
+}
+function meleeDmg(){ return curWeaponDef().dmg * (hasItem("bag") ? 2 : 1); }
+function equipWeapon(id){
+  const idx = G.weapons.indexOf(id);
+  if(idx < 0) return;
+  G.wIndex = idx;
+  const d = WEAPON_DEFS[id];
+  SFX.pickup(); updateHUD();
+  addLog(`已装备 ${d.icon} ${d.name}`);
+}
+function switchWeapon(){
+  if(G.weapons.length < 2) { addLog("还没有第二件武器——月宝匣或杂货铺也许有。"); return; }
+  G.wIndex = (G.wIndex + 1) % G.weapons.length;
+  const d = curWeaponDef();
+  SFX.pickup(); updateHUD();
+  addLog(`换上 ${d.icon} ${d.name}`);
+  floatText(P.x, P.y - 40, d.icon + " " + d.name, "#8fd0ff");
+}
+function meleeStrike(range, dmg){
+  const hx = P.x + P.face*(range + 6), hy = P.y - 4;
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    if(Math.abs(e.x - hx) < range && Math.abs(e.y - hy) < 44) damageEnemy(e, dmg, P.face);
+  }
+  if(BOSS.active && !BOSS.defeated && (!BOSS.hitT || BOSS.hitT <= 0) &&
+     Math.abs(BOSS.x - hx) < range + 26 && Math.abs(BOSS.y - hy) < 60)
+    damageBoss(dmg, P.face);                    // 月之王同样吃近战
+}
+function tryAttack(){
+  if(P.atkCd > 0) return;
+  const def = curWeaponDef();
+  if(def.ranged){
+    if(P.shootCd > 0) return;
+    P.shootCd = def.shootCd; P.atkCd = def.cd;
+    const aim = aimVector();
+    projs.push({x:P.x + aim.x*18, y:P.y - 6 + aim.y*14, vx:aim.x*def.projVx, vy:aim.y*def.projVx, from:"p", dmg:def.dmg, life:90, color:def.projColor});
+    SFX.shoot(); burst(P.x + aim.x*20, P.y - 6 + aim.y*14, 5, def.projColor, 1.5);
+  } else {
+    P.atkT = def.swing; P.atkCd = def.cd;
+    SFX.swing();
+    meleeStrike(def.range, meleeDmg());
+  }
+}
+function damageEnemy(e, dmg, dir){
+  e.hp -= dmg; e.hitT = 8;
+  burst(e.x, e.y, 9, "#e8a0b0", 3);
+  e.x += dir*10;
+  SFX.hit();
+  if(e.hp <= 0){
+    e.alive = false; SFX.kill();
+    burst(e.x, e.y, 26, e.type === "sentinel" ? "#9fb8d8" : "#d98fa8", 4);
+    G.kills++; award("first_blood"); if(G.kills >= 20) award("slayer20");
+    G.shards += e.type === "sentinel" ? 3 : 2;
+    floatText(e.x, e.y - 20, "+" + (e.type === "sentinel" ? 3 : 2) + " 月光碎片", "#ffd98a");
+    const dropTable = {shroom:1, slime:2, moth:3, sentinel:4};   // 越强的敌人掉得越多
+    const drops = dropTable[e.type] || 2;
+    dropCarrots(e, drops);
+    floatText(e.x, e.y - 38, `+${drops} 🥕`, "#ffb36b");
+    addLog(e.type === "sentinel" ? "石卫崩解，化作星尘。它体内的碎片落了一地。"
+                                 : "敌人散作蓝雾，掉落了月光碎片。");
+    updateHUD();
+  }
+}
+function tryBind(){
+  if(P.bind){ P.bind = null; return; }
+  const range = 170;
+  const a = ANCHORS.find(a => Math.hypot(P.x - a.x, P.y - a.y) < range);
+  if(a){ P.bind = a; SFX.pickup(); logOnce("bind", "藤蔓缚住了你——摆动中再按 Q 松开，借惯性飞出去。"); }
+}
+let _once = {};
+function logOnce(k, t){ if(!_once[k]){ _once[k] = 1; addLog(t); } }
+
+function nearSeal(){ return SEALS.find(s => !s.done && Math.hypot(P.x - s.x, P.y - s.y) < 85); }
+function nearChest(){ return CHESTS.find(c => !c.opened && Math.abs(P.x - c.x) < 55 && Math.abs(P.y - c.y) < 60); }
+function nearAnchor(){ return ANCHORS.find(a => Math.hypot(P.x - a.x, P.y - a.y) < 170); }
+function nearShop(){ return SHOPS.find(s => Math.abs(P.x - s.x) < 58 && Math.abs(P.y - s.y) < 80); }
+
+function tryInteract(){
+  const sh = nearShop();
+  if(sh){ openShop(sh); return; }
+  const c = nearChest();
+  if(c){ openChest(c); return; }
+  const s = nearSeal();
+  if(s){
+    if(G.shards >= s.cost){
+      G.shards -= s.cost; s.done = true; s.glow = 1;
+      G.seals[SEALS.indexOf(s)] = true;
+      document.getElementById("s" + SEALS.indexOf(s)).classList.add("awake");
+      SFX.seal(); G.shake = 12;
+      burst(s.x, s.y, 70, "#bfe6ff", 5); burst(s.x, s.y, 30, "#ffd98a", 3);
+      addLog(`🌙 ${s.name} 苏醒了（消耗 ${s.cost} 碎片）。月光顺着遗迹的裂缝流淌。`);
+      if(s.name === "晓月封印") giveItem("dew", "💧", "晓月露珠", "第一枚苏醒的封印凝结的露珠，微微发烫。");
+      if(s.name === "藤月封印") giveItem("ring", "🌿", "藤蔓指环", "能听懂藤蔓的耳语，束缚距离提升。");
+      if(s.name === "折射月封印") giveItem("prism", "🔺", "棱镜碎片", "月光被折成七种温柔的形状。");
+      updateHUD();
+      const nSeals = G.seals.filter(Boolean).length;
+      if(nSeals >= 1) award("seal1");
+      if(G.seals.every(v => v)){
+        award("seal3");
+        if(!BOSS.defeated){
+          BOSS.active = true; BOSS.hp = BOSS.maxHp;
+          G.shake = 14; SFX.seal();
+          burst(BOSS.x, BOSS.y, 50, "#c9a0ff", 4);
+          addLog("👑 月之王在月门前苏醒——击败它，月门才会完全开启！");
+          floatText(BOSS.x, BOSS.y - 40, "👑 月之王", "#c9a0ff");
+        } else {
+          PORTAL.active = true;
+          addLog("🌙🌙🌙 三座封印同辉！月门完全开启——走吧，回家。");
+        }
+        saveGame();
+      }
+    } else {
+      addLog(`${s.name} 沉默着——需要 ${s.cost} 月光碎片，而你只有 ${G.shards}。`);
+      burst(s.x, s.y, 8, "#8fd0ff", 2);
+    }
+    return;
+  }
+  // 默认拾取最近的碎片（E 也可拾取）
+  const d = PICKUPS.find(d => !d.taken && Math.hypot(P.x - d.x, P.y - d.y) < 46);
+  if(d) collect(d);
+}
+function openChest(c){
+  c.opened = true; SFX.chest(); G.shake = 5;
+  burst(c.x, c.y - 14, 30, "#ffd98a", 3.5);
+  giveItem(c.item);
+  const cdef = ITEM_DEFS[c.item];
+  if(cdef) floatText(c.x, c.y - 36, `${cdef.icon} ${cdef.name}`, "#ffd98a");   // 宝箱上方同步展示收获
+  if(c.item === "staff") addLog("按 K 切换武器；远程武器可用 ↑/↓ + 移动键瞄准发射。");
+  if(c.item === "amulet"){
+    P.maxHp = 7; P.hp = Math.min(P.maxHp, P.hp + 2); SFX.heal(); updateHearts();
+  }
+  saveGame();
+}
+function collect(d){
+  d.taken = true;
+  if(d.type === "shard"){ G.shards++; SFX.pickup(); burst(d.x, d.y, 8, "#ffd98a", 2); }
+  if(d.type === "gem"){ G.gems++; SFX.gem(); burst(d.x, d.y, 14, "#8fd0ff", 2.5); addLog("拾到一颗星辉宝石——像一小片凝固的夜空。"); }
+  if(d.type === "carrot"){
+    addCarrots(1); SFX.pickup();
+    floatText(d.x, d.y - 18, "+1 🥕", "#ffb36b");
+    burst(d.x, d.y, 10, "#ff9d5c", 2);
+  }
+  updateHUD();
+}
+function hurt(n, dirx=0){
+  if(G.settings.invincible) return;        // 辅助模式：无敌
+  if(P.shieldT > 0){                       // 🛡 护罩：免疫一切伤害
+    if(P.absorbCd <= 0){
+      P.absorbCd = 18;
+      sfx(880, .07, "triangle", .06, 120);
+      burst(P.x, P.y - 6, 7, "#bfe6ff", 2.4);
+      floatText(P.x, P.y - 54, "护罩吸收!", "#bfe6ff");
+    }
+    return;
+  }
+  if(P.hurtT > 0 || P.dashT > 0) return;
+  if(G.settings.halfDamage) n = Math.max(1, Math.ceil(n/2));   // 辅助模式：受伤减半
+  P.hp -= n; P.hurtT = 70; G.shake = 8; G.hitFlash = 1;
+  SFX.hurt(); P.vx = dirx*4.5; P.vy = -4; P.bind = null;   // 击退柔化：窄桥上不再被轰下水
+  burst(P.x, P.y, 14, "#ff7d94", 3);
+  updateHearts(); flashScreen();
+  if(P.hp <= 0){
+    P.hp = P.maxHp; G.shards = Math.max(0, G.shards - 4); G.carrots = Math.max(0, G.carrots - 3);
+    G.deaths++;
+    P.x = P.spawnX; P.y = P.spawnY; P.vx = P.vy = 0;
+    if(BOSS.active){ BOSS.hp = BOSS.maxHp; BOSS.mode = "hover"; BOSS.cd = 100; }   // 月之王回复全盛
+    addLog("月光把你重新拼了起来……散落了一些碎片。回到最近的月痕石。");
+    saveGame(); updateHUD();
+  }
+}
+
+/* ---------------- 物理 & 逻辑更新 ---------------- */
+function step(){
+  if(!G.started || G.paused || G.won || G.shopOpen) return;
+  G.playTime += 1/60;
+
+  const left = keys["KeyA"] || keys["ArrowLeft"], right = keys["KeyD"] || keys["ArrowRight"];
+
+  /* —— 水平移动：更柔和的加速 —— */
+  if(P.bind){
+    const a = P.bind, dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy) || 1;
+    const f = (d - 130) * 0.02;
+    P.vx += dx/d*f + (right ? .30 : 0) - (left ? .30 : 0);
+    P.vy += dy/d*f*.6 + GRAV*.42;
+    P.vx *= .985;
+    if(d > 310) P.bind = null;
+    if(Math.random() < .35) parts.push({x:P.x, y:P.y-12, vx:0, vy:-.6, life:.6, color:"#7fae9a", size:1.6});
+  } else {
+    const accel = P.grounded ? MOVE : MOVE*.72;
+    if(right){ P.vx += accel; P.face = 1; }
+    if(left ){ P.vx -= accel; P.face = -1; }
+    if(!left && !right) P.vx *= P.grounded ? FRICT : AIRCTL;
+    P.vx = Math.max(-MAXVX, Math.min(MAXVX, P.vx));
+    P.vy += GRAV;
+  }
+
+  /* —— 跳跃：土狼时间 + 缓冲 + 二段跳 + 披风滑翔 —— */
+  P.coyote = P.grounded ? 9 : Math.max(0, P.coyote - 1);
+  if(pressed["Space"]){ P.jumpBuf = 9; }
+  else P.jumpBuf = Math.max(0, P.jumpBuf - 1);
+  if(P.jumpBuf > 0 && P.coyote > 0){
+    P.vy = JUMP; P.jumpBuf = 0; P.coyote = 0; P.grounded = false; P.jumps = 1;
+    SFX.jump(); dust(P.x, P.y + P.h/2);
+  } else if(pressed["Space"] && !P.grounded && P.jumps === 1 && !P.bind){
+    P.vy = DJUMP; P.jumps = 2; SFX.djump();
+    burst(P.x, P.y + 14, 8, "#bfe6ff", 2);
+  }
+  // 披风滑翔
+  P.gliding = false;
+  if(hasItem("cape") && keys["Space"] && !P.grounded && P.vy > 0 && !P.bind){
+    P.vy = Math.min(P.vy, 1.5); P.gliding = true;
+    if(Math.random() < .25) parts.push({x:P.x-P.face*10, y:P.y-8, vx:-P.face*.8, vy:.4, life:.5, color:"rgba(180,220,255,.7)", size:2});
+  }
+  P.vy = Math.min(P.vy, GRAV_MAX);
+
+  /* —— 冲刺 —— */
+  P.dashCd = Math.max(0, P.dashCd - 1);
+  if((pressed["ShiftLeft"] || pressed["ShiftRight"]) && P.dashCd <= 0){
+    P.dashT = 10; P.dashCd = P.dashMax; P.vy = 0;
+    SFX.dash(); dust(P.x, P.y + 10, 8);
+    logOnce("dash", "冲刺时身体化成一道月白色的光。");
+  }
+  if(P.dashT > 0){
+    P.dashT--; P.vx = P.face * 10.5; P.vy *= .15;
+    parts.push({x:P.x - P.face*14, y:P.y + (Math.random()-.5)*10, vx:-P.face*.8, vy:0,
+      life:.45, color:"rgba(159,216,255,.85)", size:3.5});
+    if(hasItem("boots")){
+      for(const e of ENEMIES){
+        if(e.alive && Math.hypot(e.x - P.x, e.y - P.y) < 40 && (!e.hitT || e.hitT <= 0))
+          damageEnemy(e, 1, P.face);
+      }
+      if(BOSS.active && !BOSS.defeated && Math.hypot(BOSS.x - P.x, BOSS.y - P.y) < 52 && (!BOSS.hitT || BOSS.hitT <= 0))
+        damageBoss(1, P.face);
+    }
+  }
+
+  /* —— 冷却计时 —— */
+  P.atkCd = Math.max(0, P.atkCd - 1);
+  P.shootCd = Math.max(0, P.shootCd - 1);
+  P.hurtT = Math.max(0, P.hurtT - 1);
+  if(P.shieldT > 0){ P.shieldT--; if(P.shieldT === 0) addLog("🛡 护罩黯淡消散。"); }
+  P.absorbCd = Math.max(0, P.absorbCd - 1);
+  if(P.atkT > 0) P.atkT -= 1/60;
+  P.landT = Math.max(0, P.landT - 1);
+
+  /* —— 位移 & 平台碰撞（单向，从上往下落才站住） —— */
+  const prevBottom = P.y + P.h/2;
+  P.x += P.vx; P.y += P.vy;
+  P.grounded = false;
+  for(const pl of PLATFORMS){
+    if(P.x + P.w/2 > pl.x && P.x - P.w/2 < pl.x + pl.w){
+      const top = pl.y;
+      if(P.vy >= 0 && prevBottom <= top + 10 && P.y + P.h/2 >= top){
+        if(!P.grounded && P.vy > 7){ dust(P.x, top, 7); P.landT = 8; }
+        P.y = top - P.h/2; P.vy = 0; P.grounded = true; P.jumps = 0;
+      }
+    }
+  }
+  P.x = Math.max(20, Math.min(WORLD_W - 20, P.x));
+  if(P.y > WORLD_H){ hurt(1); P.x = P.spawnX; P.y = P.spawnY; P.vx = P.vy = 0; P.bind = null; }
+
+  /* —— 拾取（走近自动吸附） —— */
+  for(const d of PICKUPS){
+    if(d.taken) continue;
+    const dist = Math.hypot(P.x - d.x, P.y - d.y);
+    if(dist < 30) collect(d);
+    else if(dist < 90 && (d.type === "shard" || d.type === "carrot")){
+      d.x += (P.x - d.x)/dist*3.4; d.y += (P.y - d.y)/dist*3.4;
+    }
+  }
+
+  /* —— 胡萝卜田（走近即摘 · 20 秒再生） —— */
+  for(const p of PATCHES){
+    if(p.ready){
+      if(Math.abs(P.x - p.x) < 30 && Math.abs(P.y - p.y) < 40){
+        p.ready = false; p.t = 20;
+        addCarrots(1); SFX.pickup();
+        burst(p.x, p.y, 8, "#ff9d5c", 2);
+        floatText(p.x, p.y - 16, "+1 🥕", "#ffb36b");
+      }
+    } else {
+      p.t -= 1/60;
+      if(p.t <= 0){ p.ready = true; burst(p.x, p.y, 6, "#7fae7a", 1.5); }
+    }
+  }
+
+  /* —— 检查点 —— */
+  for(const cp of CHECKPOINTS){
+    if(!cp.on && Math.abs(P.x - cp.x) < 46 && Math.abs(P.y - cp.y) < 70){
+      cp.on = true; P.spawnX = cp.x; P.spawnY = cp.y - 20;
+      SFX.gem(); burst(cp.x, cp.y - 20, 22, "#8fd0ff", 3);
+      addLog(`✧ 月痕石亮起——「${cp.name}」成为新的落脚点。`);
+      saveGame();
+    }
+  }
+
+  /* —— 敌人 AI —— */
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    e.t += 1/60;
+    if(e.hitT > 0) e.hitT--;
+    if(e.type === "slime"){
+      e.x += e.dir * .75;
+      if(e.x < e.minX || e.x > e.maxX) e.dir *= -1;
+      e.y += Math.sin(e.t*5)*.3;
+      if(touchEnemy(e, 30)) hurt(1, Math.sign(P.x - e.x) || 1);
+    }
+    else if(e.type === "moth"){
+      if(e.dive > 0){
+        e.dive--; e.x += e.dvx; e.y += e.dvy;
+        if(e.dive <= 0){ e.bx = e.x; e.by = Math.min(e.y, e.by); }
+      } else {
+        e.x = e.bx + Math.sin(e.t*1.3) * 60;
+        e.y = e.by + Math.sin(e.t*2.1) * 22;
+        const d = Math.hypot(P.x - e.x, P.y - e.y);
+        if(d < 210 && Math.abs(P.y - e.y) < 100 && e.t % 3 < .02){
+          e.dive = 34; e.dvx = (P.x - e.x)/d*4.6; e.dvy = (P.y - e.y)/d*3.4;
+        }
+      }
+      if(touchEnemy(e, 26)) hurt(1, Math.sign(P.x - e.x) || 1);
+    }
+    else if(e.type === "sentinel"){
+      e.cd--;
+      const d = Math.hypot(P.x - e.x, P.y - e.y);
+      if(d < 240) logOnce("sentinel", "石卫是月之机关——用武器可以摧毁它；护罩（F）能挡住它的弹幕。");
+      if(d < 300 && e.cd <= 0){                          // 索敌半径 300（原 460），射击间隔加长
+        e.cd = 145;
+        const a = Math.atan2(P.y - 6 - e.y, P.x - e.x);
+        projs.push({x:e.x, y:e.y - 8, vx:Math.cos(a)*2.9, vy:Math.sin(a)*2.9,
+          from:"e", dmg:1, life:180, color:"#c96a8a"});
+        burst(e.x, e.y - 8, 6, "#c96a8a", 2); SFX.shoot();
+      }
+      if(touchEnemy(e, 30)) hurt(1, Math.sign(P.x - e.x) || 1);
+    }
+    else if(e.type === "shroom"){
+      if(touchEnemy(e, 24)) hurt(1, Math.sign(P.x - e.x) || 1);
+    }
+  }
+
+  /* —— Boss：月之王 —— */
+  stepBoss();
+
+  /* —— 弹幕 & 攻击帧 —— */
+  for(const pr of projs){
+    pr.x += pr.vx; pr.y += pr.vy; pr.life--;
+    if(pr.from === "p"){
+      for(const e of ENEMIES){
+        if(e.alive && Math.hypot(e.x - pr.x, e.y - pr.y) < 28){
+          damageEnemy(e, pr.dmg, Math.sign(pr.vx)); pr.life = 0; break;
+        }
+      }
+      if(pr.life > 0 && BOSS.active && !BOSS.defeated && Math.hypot(BOSS.x - pr.x, BOSS.y - pr.y) < 36){
+        damageBoss(pr.dmg, Math.sign(pr.vx)); pr.life = 0;
+      }
+    } else if(P.hurtT <= 0 && P.dashT <= 0 && Math.hypot(P.x - pr.x, P.y - pr.y) < 22){
+      hurt(1, Math.sign(pr.vx) || 1); pr.life = 0;
+    }
+    if(pr.life % 3 === 0) parts.push({x:pr.x, y:pr.y, vx:0, vy:0, life:.35, color:pr.color, size:2});
+  }
+  projs = projs.filter(p => p.life > 0 && p.y < WORLD_H && p.y > 0);
+  // 近战持续帧补刀（挥砍期间贴身）
+  if(P.atkT > 0){
+    const wdef = curWeaponDef();
+    const hx = P.x + P.face*(wdef.range + 6), hy = P.y - 4;
+    for(const e of ENEMIES)
+      if(e.alive && (!e.hitT || e.hitT <= 0) && Math.abs(e.x - hx) < wdef.range && Math.abs(e.y - hy) < 44)
+        damageEnemy(e, meleeDmg(), P.face);
+    if(BOSS.active && !BOSS.defeated && (!BOSS.hitT || BOSS.hitT <= 0) &&
+       Math.abs(BOSS.x - hx) < wdef.range + 26 && Math.abs(BOSS.y - hy) < 60)
+      damageBoss(meleeDmg(), P.face);
+  }
+
+  /* —— 传送门 —— */
+  if(PORTAL.active){
+    PORTAL.t += 1/60;
+    if(Math.hypot(P.x - PORTAL.x, P.y - PORTAL.y) < 60 && !G.won) winGame();
+  }
+
+  /* —— 粒子 / 飘字 / 相机 —— */
+  for(const p of parts){ p.x += p.vx; p.y += p.vy; p.vy += .03; p.life -= .025; }
+  parts = parts.filter(p => p.life > 0);
+  for(const t of texts){ t.y -= .7; t.life -= .012; }
+  texts = texts.filter(t => t.life > 0);
+
+  const tx = Math.max(0, Math.min(WORLD_W - W, P.x - W*.42));
+  const ty = Math.max(0, Math.min(WORLD_H - H, P.y - H*.58));
+  camX += (tx - camX) * .09; camY += (ty - camY) * .09;
+  G.shake = Math.max(0, G.shake - .5);
+  G.hitFlash = Math.max(0, G.hitFlash - .04);
+  for(const k in pressed) pressed[k] = false;
+}
+function touchEnemy(e, r){
+  return P.hurtT <= 0 && P.dashT <= 0 && Math.hypot(P.x - e.x, P.y - e.y) < r;
+}
+
+/* ---------------- 渲染 ---------------- */
+function roundRect(x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+}
+function drawBackground(){
+  // 蓝色遗迹背景（视差：横向 0.45 / 纵向 0.16，镜像平铺消除接缝，移动时明显滚动）
+  const px = camX * .45, py = camY * .16;
+  if(bgImg.complete && bgImg.naturalWidth){
+    const s = Math.max(W / bgImg.naturalWidth, (H + 170) / bgImg.naturalHeight) * 1.02;
+    const iw = bgImg.naturalWidth * s, ih = bgImg.naturalHeight * s;
+    const y0 = H - ih + py;                 // 底部锚定 + 纵向视差
+    let ox = -(px % iw); if(ox > 0) ox -= iw;
+    for(let x = ox, i = 0; x < W; x += iw, i++){
+      if(i % 2 === 0) ctx.drawImage(bgImg, x, y0, iw, ih);
+      else { ctx.save(); ctx.translate(x + iw, y0); ctx.scale(-1, 1);
+             ctx.drawImage(bgImg, 0, 0, iw, ih); ctx.restore(); }
+    }
+    // 底部压暗，让平台可读
+    const g = ctx.createLinearGradient(0, H*.55, 0, H);
+    g.addColorStop(0, "rgba(10,16,38,0)"); g.addColorStop(1, "rgba(10,16,38,.72)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#16264e"); g.addColorStop(1, "#0a1226");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // 漂浮萤光
+  for(let i = 0; i < 26; i++){
+    const fx = ((i*773 + G.playTime*12) % (W+80)) - 40;
+    const fy = (i*467 % (H*.8)) + Math.sin(G.playTime*.8 + i)*10;
+    ctx.globalAlpha = .25 + .2*Math.sin(G.playTime*1.5 + i*2);
+    ctx.fillStyle = i%3 ? "#8fd0ff" : "#ffd98a";
+    ctx.beginPath(); ctx.arc(W - fx, fy, 1.6, 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawPlatforms(){
+  for(const pl of PLATFORMS){
+    const x = pl.x - camX, y = pl.y - camY;
+    if(x + pl.w < -60 || x > W + 60) continue;
+    ctx.save();
+    if(pl.kind === "glass"){
+      const g = ctx.createLinearGradient(0, y, 0, y + pl.h);
+      g.addColorStop(0, "rgba(143,208,255,.50)"); g.addColorStop(1, "rgba(90,140,200,.30)");
+      ctx.fillStyle = g; roundRect(x, y, pl.w, pl.h, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(230,244,255,.65)"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.globalAlpha = .5; ctx.strokeStyle = "rgba(255,255,255,.4)";
+      ctx.beginPath(); ctx.moveTo(x+8, y+pl.h-4); ctx.lineTo(x+pl.w-8, y+4); ctx.stroke();
+    } else if(pl.kind === "vine"){
+      ctx.fillStyle = "#2c5044"; roundRect(x, y, pl.w, pl.h, 11); ctx.fill();
+      ctx.strokeStyle = "rgba(127,174,154,.95)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for(let i = 0; i <= pl.w; i += 13){
+        const yy = y + 6 + Math.sin((i + pl.x)*.09 + G.playTime*1.6)*3;
+        i === 0 ? ctx.moveTo(x+i, yy) : ctx.lineTo(x+i, yy);
+      }
+      ctx.stroke();
+      ctx.fillStyle = "rgba(127,174,154,.85)";
+      for(let i = 12; i < pl.w; i += 34){
+        const yy = y + 6 + Math.sin((i + pl.x)*.09 + G.playTime*1.6)*3;
+        ctx.beginPath(); ctx.ellipse(x+i, yy-5, 4, 2, .6, 0, 6.28); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "#22355c"; roundRect(x, y, pl.w, pl.h, 5); ctx.fill();
+      ctx.fillStyle = "#2d4470"; ctx.fillRect(x, y, pl.w, 6);
+      ctx.fillStyle = "rgba(159,216,255,.10)";
+      for(let i = 8; i < pl.w; i += 30){
+        ctx.beginPath(); ctx.arc(x+i, y+13, 3.5, 0, 6.28); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(127,216,255,.35)";
+      for(let i = 22; i < pl.w; i += 64) ctx.fillRect(x+i, y+7, 2, 6);   // 符文刻痕
+    }
+    ctx.restore();
+  }
+}
+function drawAnchors(){
+  for(const a of ANCHORS){
+    const x = a.x - camX, y = a.y - camY;
+    if(x < -60 || x > W + 60) continue;
+    const pulse = 1 + Math.sin(G.playTime*3 + a.x)*.15;
+    ctx.strokeStyle = "rgba(127,174,154,.9)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, 10*pulse, 0, 6.28); ctx.stroke();
+    ctx.fillStyle = "#a8d8c8";
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = "rgba(127,174,154,.4)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y-42); ctx.quadraticCurveTo(x+10, y-20, x, y); ctx.stroke();
+    if(P.bind === a){
+      ctx.strokeStyle = "rgba(168,216,200,.9)"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(P.x - camX, P.y - camY); ctx.lineTo(x, y); ctx.stroke();
+    }
+  }
+}
+function drawSeals(){
+  for(const s of SEALS){
+    const x = s.x - camX, y = s.y - camY;
+    if(x < -130 || x > W + 130) continue;
+    ctx.save();
+    if(s.done){
+      s.glow = .6 + .4*Math.sin(G.playTime*2);
+      const g = ctx.createRadialGradient(x, y, 5, x, y, 95);
+      g.addColorStop(0, `rgba(191,230,255,${.38*s.glow})`); g.addColorStop(1, "rgba(191,230,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(x-95, y-95, 190, 190);
+      if(Math.random() < .2) parts.push({x:s.x+(Math.random()-.5)*46, y:s.y, vx:0, vy:-.9, life:.9, color:"#bfe6ff", size:2});
+    }
+    // 祭坛底座
+    ctx.fillStyle = "#22355c";
+    ctx.beginPath(); ctx.ellipse(x, y+24, 40, 10, 0, 0, 6.28); ctx.fill();
+    // 菱形封印石
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
+    const sz = 20 + (s.done ? Math.sin(G.playTime*3)*1.5 : 0);
+    const sg = ctx.createLinearGradient(-sz, -sz, sz, sz);
+    if(s.done){ sg.addColorStop(0, "#9fd8ff"); sg.addColorStop(1, "#ffd98a"); }
+    else { sg.addColorStop(0, "#3a5078"); sg.addColorStop(1, "#2b3f63"); }
+    ctx.fillStyle = sg;
+    roundRect(-sz/1.4, -sz/1.4, sz*1.43, sz*1.43, 4); ctx.fill();
+    ctx.strokeStyle = "rgba(230,244,255,.55)"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore();
+    // 光环
+    ctx.strokeStyle = s.done ? "rgba(255,217,138,.8)" : "rgba(143,208,255,.3)";
+    ctx.beginPath(); ctx.arc(x, y, 26 + Math.sin(G.playTime*2 + s.x)*3, 0, 6.28); ctx.stroke();
+    ctx.fillStyle = "rgba(223,234,255,.85)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(s.name, x, y+52);
+    if(!s.done){
+      ctx.fillStyle = "rgba(223,234,255,.5)"; ctx.font = "10px 'Segoe UI',sans-serif";
+      ctx.fillText(s.cost > 0 ? `需要 ${s.cost} 碎片 · E 唤醒` : "E 唤醒", x, y+66);
+    }
+    ctx.restore();
+  }
+}
+function drawPortal(){
+  const x = PORTAL.x - camX, y = PORTAL.y - camY;
+  if(x < -160 || x > W + 160) return;
+  ctx.save();
+  const active = PORTAL.active;
+  const t = G.playTime * (active ? 2.4 : .8);
+  for(let i = 0; i < 3; i++){
+    ctx.strokeStyle = active ? `rgba(255,217,138,${.75 - i*.2})` : `rgba(143,208,255,${.4 - i*.1})`;
+    ctx.lineWidth = 2.5 - i*.5;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 30 + i*12 + Math.sin(t + i)*4, 44 + i*14 + Math.cos(t*1.3 + i)*5, 0, 0, 6.28);
+    ctx.stroke();
+  }
+  if(active){
+    const g = ctx.createRadialGradient(x, y, 4, x, y, 70);
+    g.addColorStop(0, "rgba(255,240,200,.85)"); g.addColorStop(.5, "rgba(255,217,138,.3)"); g.addColorStop(1, "rgba(255,217,138,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 70, 0, 6.28); ctx.fill();
+    if(Math.random() < .3) parts.push({x:PORTAL.x+(Math.random()-.5)*50, y:PORTAL.y+(Math.random()-.5)*60, vx:0, vy:-1.2, life:1, color:"#ffd98a", size:2});
+  } else {
+    ctx.fillStyle = "rgba(143,208,255,.14)";
+    ctx.beginPath(); ctx.ellipse(x, y, 26, 40, 0, 0, 6.28); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(223,234,255,.8)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(active ? "月门 · 已开启" : "月门 · 沉睡", x, y + 74);
+  ctx.restore();
+}
+function drawBoss(){
+  if(!BOSS.active || BOSS.defeated) return;
+  const x = BOSS.x - camX, y = BOSS.y - camY;
+  if(x < -140 || x > W + 140) return;
+  ctx.save();
+  if(BOSS.hitT > 0 && Math.floor(BOSS.hitT/2) % 2) ctx.globalAlpha = .55;
+  const aura = BOSS.phase === 1 ? "159,216,255" : BOSS.phase === 2 ? "186,144,255" : "255,120,140";
+  const g = ctx.createRadialGradient(x, y, 10, x, y, 74);
+  g.addColorStop(0, `rgba(${aura},.32)`); g.addColorStop(1, `rgba(${aura},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 74, 0, 6.28); ctx.fill();
+  ctx.strokeStyle = `rgba(${aura},.7)`; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, 34 + Math.sin(BOSS.t*2)*2, 0, 6.28); ctx.stroke();
+  const bg = ctx.createRadialGradient(x-6, y-8, 8, x, y, 26);
+  bg.addColorStop(0, "#fffbe8"); bg.addColorStop(1, BOSS.phase === 3 ? "#f2b8c8" : "#d8e8ff");
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(x, y, 26, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "#ffd98a";                                  // 王冠
+  for(let i = -1; i <= 1; i++){
+    ctx.beginPath();
+    ctx.moveTo(x + i*10 - 5, y - 22);
+    ctx.lineTo(x + i*10, y - 36 - (i === 0 ? 4 : 0));
+    ctx.lineTo(x + i*10 + 5, y - 22);
+    ctx.closePath(); ctx.fill();
+  }
+  const a = Math.atan2(P.y - y, P.x - x);                     // 眼神追踪玩家
+  const ex = Math.cos(a)*2.4, ey = Math.sin(a)*2.4;
+  ctx.fillStyle = "#2a3050";
+  ctx.beginPath(); ctx.arc(x-8+ex, y-4+ey, 3.4, 0, 6.28); ctx.arc(x+8+ex, y-4+ey, 3.4, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "#ffd98a";
+  ctx.beginPath(); ctx.arc(x-8+ex, y-4+ey, 1.2, 0, 6.28); ctx.arc(x+8+ex, y-4+ey, 1.2, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "rgba(223,234,255,.9)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("👑 月之王", x, y - 46);
+  ctx.restore();
+  // 顶部大血条
+  const bw = Math.min(420, W*.5), bx = W/2 - bw/2, by = 64;
+  ctx.fillStyle = "rgba(10,18,38,.72)"; roundRect(bx-2, by-2, bw+4, 16, 8); ctx.fill();
+  const hpg = ctx.createLinearGradient(bx, 0, bx+bw, 0);
+  hpg.addColorStop(0, "#c9a0ff"); hpg.addColorStop(1, "#ffd98a");
+  ctx.fillStyle = hpg; roundRect(bx, by, bw * Math.max(0, BOSS.hp/BOSS.maxHp), 12, 6); ctx.fill();
+  ctx.fillStyle = "rgba(223,234,255,.8)"; ctx.font = "10px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`月之王 · 阶段 ${BOSS.phase} · ${Math.max(0, BOSS.hp)}/${BOSS.maxHp}`, W/2, by + 27);
+}
+function drawCheckpoints(){
+  for(const cp of CHECKPOINTS){
+    const x = cp.x - camX, y = cp.y - camY;
+    if(x < -60 || x > W + 60) continue;
+    ctx.save();
+    ctx.strokeStyle = cp.on ? "rgba(127,216,255,.95)" : "rgba(143,208,255,.35)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + 18); ctx.lineTo(x, y - 26); ctx.stroke();
+    const fl = cp.on ? "#8fd0ff" : "#33466e";
+    ctx.fillStyle = fl;
+    ctx.beginPath(); ctx.moveTo(x, y-26);
+    ctx.lineTo(x + 18 + Math.sin(G.playTime*3)*3, y-19);
+    ctx.lineTo(x, y-12); ctx.closePath(); ctx.fill();
+    if(cp.on){
+      ctx.globalAlpha = .5 + .3*Math.sin(G.playTime*2);
+      const g = ctx.createRadialGradient(x, y-8, 2, x, y-8, 26);
+      g.addColorStop(0, "rgba(127,216,255,.4)"); g.addColorStop(1, "rgba(127,216,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y-8, 26, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+}
+function drawChests(){
+  for(const c of CHESTS){
+    if(c.opened) continue;                        // 开过的宝箱从地图上消失
+    const x = c.x - camX, y = c.y - camY;
+    if(x < -60 || x > W + 60) continue;
+    ctx.save();
+    if(!c.opened){
+      const glow = .4 + .3*Math.sin(G.playTime*2.5 + c.x);
+      const g = ctx.createRadialGradient(x, y, 4, x, y, 44);
+      g.addColorStop(0, `rgba(255,217,138,${glow*.5})`); g.addColorStop(1, "rgba(255,217,138,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 44, 0, 6.28); ctx.fill();
+    }
+    ctx.fillStyle = c.opened ? "#4a3b28" : "#6b5326";
+    roundRect(x-17, y-12, 34, 22, 4); ctx.fill();
+    ctx.fillStyle = c.opened ? "#5d4a33" : "#8a6c33";
+    roundRect(x-17, y-16, 34, 9, 4); ctx.fill();          // 盖
+    ctx.fillStyle = c.opened ? "#3a2e1e" : "#ffd98a";
+    ctx.fillRect(x-2.5, y-8, 5, 7);                        // 锁扣
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1;
+    roundRect(x-17, y-12, 34, 22, 4); ctx.stroke();
+    if(!c.opened){
+      ctx.fillStyle = "rgba(223,234,255,.6)"; ctx.font = "10px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("E 开启", x, y - 24);
+    }
+    ctx.restore();
+  }
+}
+
+function drawShops(){
+  for(const s of SHOPS){
+    const x = s.x - camX, y = s.y - camY;
+    if(x < -90 || x > W + 90) continue;
+    const near = nearShop() === s;
+    ctx.save();
+    if(near){
+      const g = ctx.createRadialGradient(x, y-30, 4, x, y-30, 62);
+      g.addColorStop(0, "rgba(255,217,138,.28)"); g.addColorStop(1, "rgba(255,217,138,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y-30, 62, 0, 6.28); ctx.fill();
+    }
+    // 立柱
+    ctx.fillStyle = "#3a2e1e";
+    ctx.fillRect(x-36, y-62, 6, 62); ctx.fillRect(x+30, y-62, 6, 62);
+    // 顶棚（月色条纹雨棚）
+    for(let i = 0; i < 5; i++){
+      ctx.fillStyle = i % 2 ? "#8fd0ff" : "#ffd98a";
+      ctx.beginPath();
+      ctx.moveTo(x-42 + i*17, y-62); ctx.lineTo(x-42 + (i+1)*17, y-62);
+      ctx.lineTo(x-42 + (i+1)*17, y-53); ctx.lineTo(x-42 + i*17, y-57);
+      ctx.closePath(); ctx.fill();
+    }
+    // 台面
+    ctx.fillStyle = "#6b5326"; roundRect(x-42, y-20, 84, 20, 4); ctx.fill();
+    ctx.fillStyle = "#8a6c33"; ctx.fillRect(x-42, y-20, 84, 4);
+    // 摆着的货：药水与匕首
+    ctx.fillStyle = "rgba(255,157,184,.9)"; roundRect(x-32, y-35, 8, 15, 2); ctx.fill();
+    ctx.fillStyle = "#9fd8ff"; roundRect(x-19, y-33, 8, 13, 2); ctx.fill();
+    ctx.strokeStyle = "#bfe6ff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x-4, y-24); ctx.lineTo(x+3, y-36); ctx.stroke();
+    // 商人兔（柜台后的小脑袋）
+    ctx.fillStyle = "#f4f9ff"; ctx.beginPath(); ctx.arc(x+14, y-33, 8, 0, 6.28); ctx.fill();
+    for(const sd of [-1, 1]){
+      ctx.beginPath(); ctx.ellipse(x+14 + sd*3.4, y-45, 2.6, 8, sd*.18, 0, 6.28); ctx.fill();
+    }
+    ctx.fillStyle = "#24344f"; ctx.beginPath(); ctx.arc(x+17, y-34, 1.5, 0, 6.28); ctx.fill();
+    ctx.fillStyle = "#ff9db8"; ctx.beginPath(); ctx.arc(x+20.5, y-31.5, 1.1, 0, 6.28); ctx.fill();
+    // 招牌
+    ctx.fillStyle = "rgba(223,234,255,.9)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🥕 " + s.name, x, y - 70);
+    if(near){
+      ctx.fillStyle = "rgba(255,217,138,.95)"; ctx.font = "11px 'Segoe UI',sans-serif";
+      ctx.fillText("E 逛商店", x, y - 84);
+    }
+    ctx.restore();
+  }
+}
+function drawPickups(){
+  for(const d of PICKUPS){
+    if(d.taken) continue;
+    const x = d.x - camX, y = d.y - camY + Math.sin(G.playTime*2 + d.bob)*4;
+    if(x < -30 || x > W + 30) continue;
+    ctx.save();
+    if(d.type === "shard"){
+      const g = ctx.createRadialGradient(x, y, 1, x, y, 11);
+      g.addColorStop(0, "#fff4d6"); g.addColorStop(1, "rgba(255,217,138,.12)");
+      ctx.fillStyle = g;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(G.playTime + d.bob);
+      ctx.fillRect(-5, -5, 10, 10); ctx.restore();
+    } else if(d.type === "gem"){
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = "#9fd8ff"; roundRect(-7, -7, 14, 14, 3); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.restore();
+    } else if(d.type === "carrot"){
+      ctx.save(); ctx.translate(x, y); ctx.rotate(.5);
+      ctx.fillStyle = "#ff9d5c";
+      ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.lineTo(0, 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#7fae7a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, -11); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function drawPatches(){
+  for(const p of PATCHES){
+    const x = p.x - camX, y = p.y - camY;
+    if(x < -40 || x > W + 40) continue;
+    ctx.save();
+    if(p.ready){
+      const bob = Math.sin(G.playTime*2 + p.x)*2;
+      ctx.translate(x, y + bob);
+      ctx.fillStyle = "rgba(255,157,92,.22)";
+      ctx.beginPath(); ctx.arc(0, 0, 13, 0, 6.28); ctx.fill();
+      ctx.rotate(.5);
+      ctx.fillStyle = "#ff9d5c";
+      ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.lineTo(0, 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#7fae7a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, -11);
+      ctx.moveTo(-2, -8); ctx.lineTo(-5, -11); ctx.moveTo(2, -8); ctx.lineTo(5, -11); ctx.stroke();
+    } else {
+      // 采摘后的土丘 + 再生小苗
+      ctx.fillStyle = "rgba(90,70,50,.55)";
+      ctx.beginPath(); ctx.ellipse(x, y + 7, 10, 4, 0, 0, 6.28); ctx.fill();
+      const gr = 1 - p.t / 20;
+      ctx.strokeStyle = "#7fae7a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 5 - 9*gr); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function drawEnemies(){
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    const x = e.x - camX, y = e.y - camY;
+    if(x < -70 || x > W + 70) continue;
+    ctx.save();
+    if(e.hitT > 0 && Math.floor(e.hitT/2) % 2) ctx.globalAlpha = .5;
+    if(e.type === "slime"){
+      const sq = 1 + Math.sin(e.t*6)*.12;
+      const g = ctx.createLinearGradient(x, y-16*sq, x, y+14);
+      g.addColorStop(0, "#9fd8b8"); g.addColorStop(1, "#4a8a78");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(x, y + 12 - 15*sq, 20, 15*sq, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#123c34";
+      ctx.beginPath(); ctx.arc(x - 6 + e.dir*3, y - 2, 2.6, 0, 6.28);
+      ctx.arc(x + 6 + e.dir*3, y - 2, 2.6, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      ctx.beginPath(); ctx.ellipse(x - 7, y - 8, 4, 2.4, -.5, 0, 6.28); ctx.fill();
+    }
+    else if(e.type === "moth"){
+      const flap = Math.sin(e.t*14)*.5;
+      ctx.fillStyle = "rgba(159,216,255,.55)";
+      ctx.save(); ctx.translate(x, y);
+      ctx.rotate(-.5 - flap*.4);
+      ctx.beginPath(); ctx.ellipse(-9, -4, 12, 6, -.4, 0, 6.28); ctx.fill();
+      ctx.rotate(1 + flap*.8);
+      ctx.beginPath(); ctx.ellipse(9, -4, 12, 6, .4, 0, 6.28); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = e.dive > 0 ? "#e8f4ff" : "#cfe4ff";
+      ctx.beginPath(); ctx.ellipse(x, y, 6, 11, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#2a4a6a";
+      ctx.beginPath(); ctx.arc(x - 2.5, y - 5, 1.7, 0, 6.28); ctx.arc(x + 2.5, y - 5, 1.7, 0, 6.28); ctx.fill();
+      if(e.dive > 0){
+        ctx.strokeStyle = "rgba(232,244,255,.5)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x - e.dvx*4, y - e.dvy*4); ctx.lineTo(x, y); ctx.stroke();
+      }
+    }
+    else if(e.type === "sentinel"){
+      ctx.fillStyle = "#3a5078";
+      roundRect(x - 16, y - 26, 32, 46, 6); ctx.fill();
+      ctx.fillStyle = "#2b3f63";
+      roundRect(x - 20, y + 14, 40, 10, 4); ctx.fill();   // 底座
+      // 独眼（发射前约 0.5 秒充能预警）
+      const charging = e.cd < 30 && e.cd > 0;
+      const blink = charging ? .45 + .55*Math.abs(Math.sin(G.playTime*12)) : ((e.t % 4) < 3.6 ? 1 : .15);
+      const eyeR = charging ? 10 + (30 - e.cd)*.18 : 9;
+      const g = ctx.createRadialGradient(x, y - 10, 1, x, y - 10, eyeR);
+      g.addColorStop(0, `rgba(255,157,184,${blink})`); g.addColorStop(1, "rgba(255,157,184,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 10, eyeR, 0, 6.28); ctx.fill();
+      ctx.fillStyle = `rgba(255,190,205,${blink})`;
+      ctx.beginPath(); ctx.arc(x, y - 10, 3.4, 0, 6.28); ctx.fill();
+      // 炮管朝玩家
+      const a = Math.atan2(P.y - e.y, P.x - e.x);
+      ctx.strokeStyle = "#55719f"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x, y - 8);
+      ctx.lineTo(x + Math.cos(a)*18, y - 8 + Math.sin(a)*18); ctx.stroke();
+    }
+    else if(e.type === "shroom"){
+      const g = ctx.createLinearGradient(x, y - 18, x, y);
+      g.addColorStop(0, "#e88aa8"); g.addColorStop(1, "#a84a6a");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f2d8e0";
+      ctx.beginPath(); ctx.arc(x - 5, y - 9, 2.4, 0, 6.28); ctx.arc(x + 4, y - 12, 1.8, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#d8c8d0"; ctx.fillRect(x - 5, y, 10, 12);
+      // 尖刺提示
+      ctx.strokeStyle = "rgba(255,150,180,.8)"; ctx.lineWidth = 1.6;
+      for(let i = 0; i < 5; i++){
+        const a = Math.PI*.15 + i*Math.PI*.175;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a)*14, y + Math.sin(a)*-14);
+        ctx.lineTo(x + Math.cos(a)*19, y + Math.sin(a)*-19); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}
+function drawProjectiles(){
+  for(const pr of projs){
+    const x = pr.x - camX, y = pr.y - camY;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, 10);
+    g.addColorStop(0, "#fff"); g.addColorStop(.4, pr.color); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.28); ctx.fill();
+  }
+}
+function drawPlayer(){
+  const x = P.x - camX, y = P.y - camY;
+  ctx.save();
+  if(P.hurtT > 0 && Math.floor(P.hurtT/4) % 2) ctx.globalAlpha = .35;
+  if(rabbitFrames) drawPlayerSprite(x, y);   // 像素精灵小兔（生图接入后自动启用）
+  else drawPlayerLegacy(x, y);               // 原版程序绘制小兔（回退）
+  ctx.restore();
+  drawHeldWeapon(x, y);
+  if(P.atkT > 0){                            // 挥砍弧光
+    ctx.save(); ctx.translate(x, y); ctx.scale(P.face, 1);
+    ctx.strokeStyle = "rgba(255,217,138,.95)"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.arc(10, -2, 30, -1.2, 1.2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(10, -2, 24, -1, 1); ctx.stroke();
+    ctx.restore();
+  }
+  if(P.shieldT > 0) drawShield(x, y);        // 🛡 护罩光泡
+}
+/* 护罩：多层光泡（柔光 + 穹顶 + 双旋环 + 高光弧 + 环绕光点 + 吸收冲击波），最后 2 秒闪烁预警 */
+function drawShield(x, y){
+  if(!G.settings.shieldFx){                    // 低特效：仅保留一个细环
+    const r = 44 + Math.sin(G.playTime*2.6)*2;
+    ctx.strokeStyle = `rgba(191,230,255,${P.shieldT < 120 && Math.floor(G.playTime*8)%2 === 0 ? .3 : .7})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y-6, r, 0, 6.28); ctx.stroke();
+    return;
+  }
+  const low = P.shieldT < 120;
+  const blink = low && Math.floor(G.playTime*8) % 2 === 0;
+  const base = blink ? .25 : .55 + .1*Math.sin(G.playTime*3.2);
+  const r = 46 + Math.sin(G.playTime*2.6)*3;              // 加大一倍余量的呼吸半径
+  const cy = y - 6;
+  // 外层柔光晕
+  const g = ctx.createRadialGradient(x, cy, r*.4, x, cy, r*1.35);
+  g.addColorStop(0, "rgba(159,216,255,0)");
+  g.addColorStop(.55, `rgba(159,216,255,${base*.30})`);
+  g.addColorStop(.82, `rgba(191,230,255,${base*.22})`);
+  g.addColorStop(1, "rgba(191,230,255,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, cy, r*1.35, 0, 6.28); ctx.fill();
+  // 内部能量穹顶
+  ctx.fillStyle = `rgba(159,216,255,${base*.14})`;
+  ctx.beginPath(); ctx.arc(x, cy, r*.92, 0, 6.28); ctx.fill();
+  // 双层反向旋转虚线环
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = `rgba(191,230,255,${blink ? .35 : .85})`;
+  ctx.setLineDash([16, 10]); ctx.lineDashOffset = -G.playTime*60;
+  ctx.beginPath(); ctx.arc(x, cy, r, 0, 6.28); ctx.stroke();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = `rgba(255,255,255,${blink ? .2 : .5})`;
+  ctx.setLineDash([7, 13]); ctx.lineDashOffset = G.playTime*44;
+  ctx.beginPath(); ctx.arc(x, cy, r*.78, 0, 6.28); ctx.stroke();
+  ctx.setLineDash([]);
+  // 两段高光弧（随时间环游）
+  ctx.strokeStyle = `rgba(255,255,255,${base*.75})`; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, cy, r, G.playTime*2.2, G.playTime*2.2 + .9); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, cy, r, G.playTime*2.2 + Math.PI, G.playTime*2.2 + Math.PI + .9); ctx.stroke();
+  // 三颗环绕光点
+  for(let i = 0; i < 3; i++){
+    const a = G.playTime*2.6 + i*2.09;
+    ctx.fillStyle = "rgba(223,244,255,.9)";
+    ctx.beginPath(); ctx.arc(x + Math.cos(a)*r, cy + Math.sin(a)*r*.9, 2.4, 0, 6.28); ctx.fill();
+  }
+  // 吸收/展开冲击波（absorbCd 18→10 期间扩散）
+  if(P.absorbCd > 10){
+    const k = 1 - P.absorbCd/18;
+    ctx.strokeStyle = `rgba(191,230,255,${(1 - k)*.9})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, cy, r*(.7 + k*.75), 0, 6.28); ctx.stroke();
+  }
+  // 环境粒子
+  if(!G.paused && !G.shopOpen && Math.random() < .2)
+    parts.push({x:P.x+(Math.random()-.5)*r*2.2, y:P.y+(Math.random()-.5)*r*2.4, vx:0, vy:-.4, life:.55, color:"#bfe6ff", size:1.8});
+}
+/* 精灵模式：4 帧奔跑循环，0 帧站立、末帧滞空 */
+function drawPlayerSprite(x, y){
+  const frames = rabbitFrames;
+  const running = P.grounded && Math.abs(P.vx) > .5;
+  const f = running ? frames[Math.floor(G.playTime*9) % frames.length]
+           : (!P.grounded ? frames[frames.length - 1] : frames[0]);
+  const sq = P.landT > 0 ? .86 : 1;
+  const bob = running ? Math.sin(G.playTime*16)*1.6 : Math.sin(G.playTime*2.4)*.8;
+  const targetH = 46, dw = f.width * (targetH / f.height);
+  ctx.translate(x, y + P.h/2);
+  if(P.face < 0) ctx.scale(-1, 1);
+  if(P.landT > 0) ctx.scale(1.1, sq);
+  if(P.gliding){
+    ctx.fillStyle = "rgba(143,208,255,.75)";
+    ctx.beginPath(); ctx.moveTo(-2, -30);
+    ctx.quadraticCurveTo(-26, -18, -18, 4); ctx.quadraticCurveTo(-6, -2, 0, -12); ctx.closePath(); ctx.fill();
+  }
+  ctx.drawImage(f, -dw/2, -targetH + bob, dw, targetH);
+}
+/* 原版程序绘制小兔（未接入精灵时的回退） */
+function drawPlayerLegacy(x, y){
+  const sq = P.landT > 0 ? .82 : 1;
+  const bob = (P.grounded && Math.abs(P.vx) > .5) ? Math.sin(G.playTime*16)*1.6 : 0;
+  ctx.translate(x, y + bob);
+  ctx.scale(P.face * (P.landT > 0 ? 1.12 : 1), sq);
+  // 滑翔披风
+  if(P.gliding){
+    ctx.fillStyle = "rgba(143,208,255,.75)";
+    ctx.beginPath(); ctx.moveTo(-4, -8);
+    ctx.quadraticCurveTo(-26, 2, -18, 16); ctx.quadraticCurveTo(-6, 12, -2, 4); ctx.closePath(); ctx.fill();
+  }
+  // 尾巴
+  ctx.fillStyle = "#f4f8ff";
+  ctx.beginPath(); ctx.arc(-11, 6, 6, 0, 6.28); ctx.fill();
+  // 身体
+  const bg = ctx.createLinearGradient(0, -14, 0, 14);
+  bg.addColorStop(0, "#ffffff"); bg.addColorStop(1, "#c8dcf5");
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.ellipse(0, 2, 11, 13, 0, 0, 6.28); ctx.fill();
+  // 后腿
+  ctx.fillStyle = "#dceafc";
+  ctx.beginPath(); ctx.ellipse(-5, 12, 6, 4, 0, 0, 6.28); ctx.ellipse(6, 12, 5, 3.4, 0, 0, 6.28); ctx.fill();
+  // 头
+  ctx.fillStyle = "#f4f9ff";
+  ctx.beginPath(); ctx.arc(3, -12, 9, 0, 6.28); ctx.fill();
+  // 耳朵（带惯性摆动）
+  const earLag = Math.max(-.7, Math.min(.7, -P.vy*.045));
+  const earFlop = P.gliding ? -.9 : (P.grounded ? Math.sin(G.playTime*10)*.08 : earLag);
+  for(const s of [-1, 1]){
+    ctx.save(); ctx.translate(1 + s*3.5, -19); ctx.rotate(earFlop + s*.16);
+    ctx.fillStyle = "#e6f0fd";
+    ctx.beginPath(); ctx.ellipse(0, -9, 3.4, 11, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = "#ffc9d8";
+    ctx.beginPath(); ctx.ellipse(0, -8, 1.7, 7.5, 0, 0, 6.28); ctx.fill();
+    ctx.restore();
+  }
+  // 眼睛 + 鼻
+  ctx.fillStyle = "#24344f";
+  ctx.beginPath(); ctx.arc(7, -13, 2, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(7.7, -13.8, .7, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "#ff9db8";
+  ctx.beginPath(); ctx.arc(11.5, -10.5, 1.3, 0, 6.28); ctx.fill();
+}
+/* 手持武器（两种绘制模式共用，随武器变化） */
+function drawHeldWeapon(x, y){
+  ctx.save();
+  ctx.translate(x, y + ((P.grounded && Math.abs(P.vx) > .5) ? Math.sin(G.playTime*16)*1.6 : 0));
+  ctx.scale(P.face, 1);
+  const w = curWeapon();
+  if(w === "sword"){
+    ctx.strokeStyle = "#ff9d5c"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(8, 2); ctx.lineTo(P.atkT > 0 ? 30 : 20, P.atkT > 0 ? -8 : -2); ctx.stroke();
+    ctx.fillStyle = "#7fae7a"; ctx.fillRect(6, 0, 5, 4);
+  } else if(w === "dagger"){
+    ctx.strokeStyle = "#bfe6ff"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(8, 2); ctx.lineTo(P.atkT > 0 ? 25 : 16, P.atkT > 0 ? -7 : -1); ctx.stroke();
+    ctx.fillStyle = "#7faecf"; ctx.fillRect(6, 0, 5, 4);
+    const tw = 1 + Math.sin(G.playTime*9)*.35;
+    ctx.fillStyle = "rgba(191,230,255,.95)";
+    ctx.save(); ctx.translate(P.atkT > 0 ? 27 : 18, P.atkT > 0 ? -9 : -3); ctx.scale(tw, tw);
+    ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(2.4, 0); ctx.lineTo(0, 3); ctx.lineTo(-2.4, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if(w === "moonblade"){
+    ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 4.4;
+    ctx.beginPath(); ctx.moveTo(7, 3); ctx.lineTo(P.atkT > 0 ? 38 : 27, P.atkT > 0 ? -12 : -4); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(9, 1); ctx.lineTo(P.atkT > 0 ? 36 : 25, P.atkT > 0 ? -14 : -6); ctx.stroke();
+    ctx.fillStyle = "#6b5326"; ctx.fillRect(5, 1, 6, 5);
+  } else {
+    ctx.strokeStyle = "#9fd8ff"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(8, 4); ctx.lineTo(14, -14); ctx.stroke();
+    const tw = 1 + Math.sin(G.playTime*6)*.3;
+    ctx.fillStyle = "#dff2ff";
+    ctx.save(); ctx.translate(14, -16); ctx.scale(tw, tw);
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(3, 0); ctx.lineTo(0, 5); ctx.lineTo(-3, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/* 生图像素精灵处理：品红底抠图 + 切 4 帧 */
+function buildRabbitFrames(img){
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const cx = c.getContext("2d");
+  cx.drawImage(img, 0, 0);
+  const idata = cx.getImageData(0, 0, c.width, c.height), d = idata.data;
+  const isMag = (r, g, b) => r > 140 && b > 140 && g < 120;
+  const w = c.width, h = c.height, seen = new Uint8Array(w * h), stack = [];
+  const seed = (x, y) => {
+    const j = y*w + x, i = j*4;
+    if(!seen[j] && isMag(d[i], d[i+1], d[i+2])){ seen[j] = 1; stack.push(x, y); }
+  };
+  for(let x = 0; x < w; x++){ seed(x, 0); seed(x, h-1); }
+  for(let y = 0; y < h; y++){ seed(0, y); seed(w-1, y); }
+  while(stack.length){                        // 从边缘泛洪清除品红底 + 抗锯齿晕边
+    const y = stack.pop(), x = stack.pop(), j = y*w + x, i = j*4;
+    d[i+3] = 0;
+    for(const [ax, ay] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+      const nx = x+ax, ny = y+ay;
+      if(nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const nj = ny*w + nx, ni = nj*4;
+      if(seen[nj]) continue;
+      const r = d[ni], g = d[ni+1], b = d[ni+2];
+      if(isMag(r, g, b)){ seen[nj] = 1; stack.push(nx, ny); }
+      else if(r > 100 && b > 100 && g < r*.72 && g < b*.72) d[ni+3] = 0;
+    }
+  }
+  cx.putImageData(idata, 0, 0);
+  const n = 4, fw = Math.floor(w / n), frames = [];
+  for(let i = 0; i < n; i++){
+    const f = document.createElement("canvas");
+    f.width = fw; f.height = h;
+    const fx = f.getContext("2d");
+    fx.drawImage(c, i*fw, 0, fw, h, 0, 0, fw, h);
+    const dd = fx.getImageData(0, 0, fw, h).data;
+    let px = 0;
+    for(let k = 3; k < dd.length; k += 4) if(dd[k] > 10) px++;
+    if(px > fw*h*.02) frames.push(f);          // 丢弃空帧
+  }
+  return frames.length ? frames : [c];
+}
+function drawParticles(){
+  for(const p of parts){
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x - camX, p.y - camY, p.size * Math.max(.3, p.life), 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for(const t of texts){
+    ctx.globalAlpha = Math.min(1, t.life);
+    ctx.fillStyle = t.color; ctx.font = "bold 13px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(t.str, t.x - camX, t.y - camY);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawVignette(){
+  const g = ctx.createRadialGradient(W/2, H/2, H*.42, W/2, H/2, H*.88);
+  g.addColorStop(0, "rgba(6,10,26,0)"); g.addColorStop(1, "rgba(6,10,26,.5)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function render(){
+  ctx.save();
+  if(G.shake > 0 && G.settings.shake) ctx.translate((Math.random()-.5)*G.shake, (Math.random()-.5)*G.shake);
+  drawBackground();
+  drawCheckpoints();
+  drawPlatforms();
+  drawAnchors();
+  drawPickups();
+  drawPatches();
+  drawChests();
+  drawShops();
+  drawSeals();
+  drawPortal();
+  drawBoss();
+  drawEnemies();
+  drawProjectiles();
+  drawPlayer();
+  drawParticles();
+  ctx.restore();
+  drawVignette();
+  updateHint();
+}
+function flashScreen(){
+  const f = document.getElementById("flash");
+  f.style.transition = "none"; f.style.opacity = 1;
+  requestAnimationFrame(() => { f.style.transition = "opacity .5s"; f.style.opacity = 0; });
+}
+
+/* ---------------- HUD / 提示 ---------------- */
+function updateHearts(){
+  const el = document.getElementById("hearts");
+  let html = "";
+  for(let i = 0; i < P.maxHp; i++)
+    html += `<svg class="heart ${i < P.hp ? "" : "empty"}" viewBox="0 0 24 24">
+      <path fill="${i < P.hp ? "#ff6d8a" : "#42506e"}" d="M12 21C7 16.5 2 13 2 8.6 2 5.6 4.4 3.5 7.2 3.5c1.9 0 3.7 1 4.8 2.6 1.1-1.6 2.9-2.6 4.8-2.6 2.8 0 5.2 2.1 5.2 5.1C22 13 17 16.5 12 21z"/></svg>`;
+  el.innerHTML = html;
+}
+function updateHUD(){
+  const wd = curWeaponDef();
+  document.getElementById("rShard").textContent = G.shards;
+  document.getElementById("rGem").textContent = G.gems;
+  document.getElementById("rCarrot").textContent = G.carrots;
+  document.getElementById("wIcon").textContent = wd.icon;
+  document.getElementById("wName").textContent = wd.name;
+  updateHearts();
+}
+function updateHint(){
+  const el = document.getElementById("hint");
+  if(!G.started){ el.style.display = "none"; return; }
+  let t = "";
+  if(P.bind) t = "摆动中按 Q 松手，借惯性飞出";
+  else {
+    const sh = nearShop();
+    const c = nearChest();
+    const s = nearSeal();
+    if(sh) t = `E 打开 ${sh.name}`;
+    else if(c) t = "E 开启月宝匣";
+    else if(s) t = G.shards >= s.cost ? `E 唤醒 ${s.name}` : `${s.name} 需要 ${s.cost} 碎片（你有 ${G.shards}）`;
+    else if(nearAnchor()) t = "Q 束缚藤蔓锚点";
+    else if(P.x < 900) t = "安全区——练习：SPACE 跳 / 空中再按二段跳 / SHIFT 冲刺";
+    else if(!G.seals[0] && P.x < 2300) t = "向右探索，顺路收集月光碎片";
+    else if(BOSS.active && !BOSS.defeated) t = "👑 击败月之王，月门才会完全开启！";
+    else if(G.seals.filter(Boolean).length === 3 && !G.won) t = "月门已开！继续向右，走入光中";
+  }
+  el.textContent = t; el.style.display = t ? "block" : "none";
+  document.getElementById("dashFill").style.width = (100 * (1 - P.dashCd / P.dashMax)) + "%";
+  const sb = document.getElementById("shieldStat");
+  if(P.shieldT > 0){ sb.style.display = "inline-block"; document.getElementById("rShield").textContent = Math.ceil(P.shieldT/60); }
+  else sb.style.display = "none";
+}
+
+/* ---------------- 暂停面板 ---------------- */
+const overlay = document.getElementById("overlay");
+const page = document.getElementById("page");
+let curTab = "journey";
+document.querySelectorAll("#tabs button").forEach(b => {
+  b.onclick = () => {
+    curTab = b.dataset.t;
+    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+    renderPage();
+  };
+});
+function togglePause(force){
+  if(!G.started || G.won) return;
+  G.paused = force === true ? true : !G.paused;
+  overlay.classList.toggle("show", G.paused);
+  if(G.paused) renderPage();
+}
+document.getElementById("resumeBtn").onclick = () => togglePause(false);
+function renderPage(){
+  if(curTab === "log"){
+    document.getElementById("panelTitle").textContent = "日 志";
+    page.innerHTML = G.log.length
+      ? G.log.map(l => `<div class="log-item ${l.fresh ? "new" : ""}"><time>${l.t}</time>${l.text}</div>`).join("")
+      : `<div class="log-item">还没有日志。去触碰这个世界吧。</div>`;
+    G.log.forEach(l => l.fresh = false);
+  } else if(curTab === "inv"){
+    document.getElementById("panelTitle").textContent = "背包 · 装备";
+    const eq = curWeapon(), eqDef = WEAPON_DEFS[eq];
+    let html = `<div class="eqNow"><span class="eqLabel">当前装备</span>
+      <span class="eqBadge">${eqDef.icon} ${eqDef.name}</span>
+      <span class="eqHint">K 循环切换 · H 喝药水</span></div>`;
+    const slots = [...G.inv];
+    while(slots.length < 8) slots.push(null);
+    html += `<div class="inv-grid">` + slots.map(i => {
+      if(!i) return `<div class="inv-card empty"><div class="ic">·</div><h4>空</h4><p>月宝匣与杂货铺里也许藏着什么。</p></div>`;
+      let act = "";
+      if(i.kind === "weapon")
+        act = i.id === eq ? `<span class="eqOn">✔ 装备中</span>` : `<button class="act" data-act="equip" data-id="${i.id}">装备</button>`;
+      else if(i.kind === "use")
+        act = `<button class="act" data-act="use" data-id="${i.id}">使用${(i.count||1) > 1 ? " ×" + i.count : ""}</button>`;
+      else if(i.kind === "gear")
+        act = `<span class="passive">被动生效中</span>`;
+      else
+        act = `<span class="passive">旅程纪念</span>`;
+      return `<div class="inv-card k-${i.kind} ${i.id === eq ? "equipped" : ""}">
+        <div class="ic">${i.icon}${(i.count||1) > 1 ? `<i class="cnt">×${i.count}</i>` : ""}</div>
+        <h4>${i.name}</h4><p>${i.desc}</p><div class="acts">${act}</div></div>`;
+    }).join("") + `</div>`;
+    page.innerHTML = html;
+    page.querySelectorAll("button.act").forEach(b => b.onclick = () => {
+      if(b.dataset.act === "equip") equipWeapon(b.dataset.id);
+      else usePotion();
+      renderPage();
+    });
+  } else if(curTab === "settings"){
+    document.getElementById("panelTitle").textContent = "设 置";
+    const s = G.settings;
+    page.innerHTML = `
+      <div class="setGroup">声音与画面</div>
+      <div class="setRow"><span>音量</span><span><input type="range" id="setVol" min="0" max="100" value="${Math.round(s.volume*100)}"> <b id="setVolV">${Math.round(s.volume*100)}%</b></span></div>
+      <div class="setRow"><span>屏幕震动</span><input type="checkbox" id="setShake" ${s.shake ? "checked" : ""}></div>
+      <div class="setRow"><span>护罩华丽特效</span><input type="checkbox" id="setFx" ${s.shieldFx ? "checked" : ""}></div>
+      <div class="setGroup">辅助模式（不影响成就）</div>
+      <div class="setRow"><span>游戏速度</span><select id="setSpeed">
+        <option value="1" ${s.speed === 1 ? "selected" : ""}>100%</option>
+        <option value="0.75" ${s.speed === .75 ? "selected" : ""}>75%</option>
+        <option value="0.5" ${s.speed === .5 ? "selected" : ""}>50%</option></select></div>
+      <div class="setRow"><span>无敌模式</span><input type="checkbox" id="setInv" ${s.invincible ? "checked" : ""}></div>
+      <div class="setRow"><span>受伤减半（对 ≥2 伤害有效）</span><input type="checkbox" id="setHalf" ${s.halfDamage ? "checked" : ""}></div>
+      <p class="setNote">设置即时生效并自动保存；旅程自动存档，下次开场可选择「继续旅程」。</p>`;
+    page.querySelector("#setVol").oninput = e => {
+      s.volume = e.target.value / 100;
+      document.getElementById("setVolV").textContent = e.target.value + "%";
+      saveSettings(); SFX.pickup();
+    };
+    page.querySelector("#setShake").onchange = e => { s.shake = e.target.checked; saveSettings(); };
+    page.querySelector("#setFx").onchange = e => { s.shieldFx = e.target.checked; saveSettings(); };
+    page.querySelector("#setSpeed").onchange = e => { s.speed = parseFloat(e.target.value); saveSettings(); };
+    page.querySelector("#setInv").onchange = e => { s.invincible = e.target.checked; saveSettings(); };
+    page.querySelector("#setHalf").onchange = e => { s.halfDamage = e.target.checked; saveSettings(); };
+  } else {
+    document.getElementById("panelTitle").textContent = "旅 程";
+    const mm = String(Math.floor(G.playTime/60)).padStart(2,"0"), ss = String(Math.floor(G.playTime%60)).padStart(2,"0");
+    const zone = P.x < 950 ? "月痕广场" : P.x < 2350 ? "低层遗迹" : P.x < 3950 ? "藤蔓林"
+               : P.x < 5100 ? "断桥高塔" : "王座台地";
+    page.innerHTML = `
+      <div class="jrow"><span>所处之地</span><b>${zone}</b></div>
+      <div class="jrow"><span>旅程时间</span><b>${mm}:${ss}</b></div>
+      <div class="jrow"><span>月光碎片</span><b>${G.shards}</b></div>
+      <div class="jrow"><span>胡萝卜</span><b>${G.carrots} 🥕</b></div>
+      <div class="jrow"><span>星辉宝石</span><b>${G.gems}</b></div>
+      <div class="jrow"><span>月之封印</span><b>${G.seals.filter(Boolean).length} / 3</b></div>
+      <div class="jrow"><span>武器</span><b>${curWeaponDef().icon} ${curWeaponDef().name}</b></div>
+      <div class="jrow"><span>生命</span><b>${P.hp} / ${P.maxHp}</b></div>
+      <div class="jnote">「蓝夜之下，遗迹沉睡；月兔的脚印，是光的形状。」<br><br>
+      A/D 移动 · SPACE 跳/二段跳（持披风可滑翔）· J 攻击（↑/↓ 瞄准）· K 换武器 · H 喝药水<br>
+      SHIFT 冲刺 · Q 藤蔓束缚 · F 护罩(3🥕/10s) · E 交互/商店 · TAB 背包·装备/设置</div>
+      <div class="setGroup">🏆 成就 · ${achvUnlocked.size} / ${ACHIEVES.length}</div>
+      ${ACHIEVES.map(a => `<div class="achv ${achvUnlocked.has(a.id) ? "on" : ""}">${achvUnlocked.has(a.id) ? "🏆" : "🔒"} ${a.name}<span>${a.desc}</span></div>`).join("")}`;
+  }
+}
+
+/* ---------------- 商店 ---------------- */
+function openShop(s){
+  G.shopOpen = s; G.bind = null;
+  document.getElementById("shopOv").classList.add("show");
+  renderShop(); SFX.pickup();
+}
+function closeShop(){
+  G.shopOpen = null;
+  document.getElementById("shopOv").classList.remove("show");
+  saveGame();
+}
+function renderShop(){
+  const s = G.shopOpen; if(!s) return;
+  document.getElementById("shopName").textContent = s.name;
+  document.getElementById("shopCarrots").textContent = "🥕 " + G.carrots;
+  const goods = document.getElementById("goods");
+  goods.innerHTML = SHOP_GOODS.map(g => {
+    const def = ITEM_DEFS[g.id];
+    const owned = def.kind === "weapon" && hasItem(g.id);
+    const can = !owned && G.carrots >= g.price;
+    return `<div class="good ${can ? "" : "off"}">
+      <div class="gic">${def.icon}</div>
+      <div class="ginfo"><h4>${def.name}${owned ? '<span class="ownedTag">已拥有</span>' : ""}</h4><p>${def.desc}</p></div>
+      <div class="gbuy"><span class="price">🥕 ${g.price}</span>${owned ? "" :
+        `<button class="buyBtn" data-g="${g.id}" ${can ? "" : "disabled"}>购买</button>`}</div>
+    </div>`;
+  }).join("");
+  goods.querySelectorAll("button.buyBtn").forEach(b => b.onclick = () => buyGoods(b.dataset.g));
+}
+function buyGoods(gid){
+  const g = SHOP_GOODS.find(v => v.id === gid);
+  if(!g || !G.shopOpen) return;
+  const def = ITEM_DEFS[gid];
+  if(def.kind === "weapon" && hasItem(gid)) return;
+  if(G.carrots < g.price){ addLog("胡萝卜不够——商人兔摇了摇耳朵。"); return; }
+  G.carrots -= g.price;
+  if(def.kind === "weapon"){
+    giveItem(gid);
+    G.wIndex = G.weapons.indexOf(gid);
+    addLog(`买下了 ${def.icon} ${def.name}，已自动装备。`);
+  } else if(def.kind === "use"){
+    addPotion();
+    addLog("买了一瓶生命药水——按 H 喝下。");
+  }
+  G.buys++; if(G.buys >= 3) award("shop3");
+  SFX.chest(); burst(P.x, P.y - 20, 16, "#ffd98a", 2.5);
+  renderShop(); updateHUD(); saveGame();
+}
+document.getElementById("shopClose").onclick = closeShop;
+
+/* ---------------- 药水（消耗品） ---------------- */
+function addPotion(n = 1){
+  const it = G.inv.find(i => i.id === "potion");
+  if(it) it.count = (it.count || 1) + n;
+  else G.inv.push({id:"potion", icon:"🧪", name:"生命药水", desc:ITEM_DEFS.potion.desc, kind:"use", count:n});
+}
+function usePotion(){
+  const it = G.inv.find(i => i.id === "potion");
+  if(!it){ addLog("生命药水喝完了——杂货铺有售。"); return; }
+  if(P.hp >= P.maxHp){ addLog("生命已满，药水先收着。"); return; }
+  it.count = (it.count || 1) - 1;
+  if(it.count <= 0) G.inv.splice(G.inv.indexOf(it), 1);
+  P.hp = Math.min(P.maxHp, P.hp + 2);
+  G.potionsUsed++; if(G.potionsUsed >= 5) award("potion5");
+  SFX.heal(); burst(P.x, P.y - 10, 14, "#ff9db8", 2.5);
+  floatText(P.x, P.y - 44, "+2 ❤", "#ff9db8");
+  updateHearts();
+}
+
+/* ---------------- 护罩（F 键 · 3 根胡萝卜 / 10 秒免疫） ---------------- */
+function tryShield(){
+  if(P.shieldT > 0){ addLog("护罩已在运转中——等它消散后再开。"); return; }
+  if(G.carrots < 3){
+    addLog("胡萝卜不足——护罩需要 3 根胡萝卜。");
+    floatText(P.x, P.y - 48, "🥕×3 不足", "#ffb36b");
+    return;
+  }
+  G.carrots -= 3;
+  P.shieldT = 600; P.absorbCd = 18;   // 触发展开冲击波
+  G.shieldUsed++; award("shield");
+  SFX.seal(); burst(P.x, P.y - 8, 24, "#bfe6ff", 3);
+  floatText(P.x, P.y - 52, "🛡 护罩 10s", "#bfe6ff");
+  addLog("🛡 护罩展开——10 秒内免疫所有攻击（消耗 3 根胡萝卜）。");
+  updateHUD();
+}
+
+/* ---------------- 成就系统（独立持久化，新档不清除） ---------------- */
+const ACHIEVES = [
+  {id:"first_blood", name:"初试锋芒",   desc:"击败第一只敌人"},
+  {id:"slayer20",    name:"百战月兔",   desc:"累计击败 20 只敌人"},
+  {id:"arsenal",     name:"武库大师",   desc:"集齐全部 4 把武器"},
+  {id:"carrot50",    name:"胡萝卜大亨", desc:"累计拾取 50 根胡萝卜"},
+  {id:"rich",        name:"富甲月乡",   desc:"同时持有 100 根胡萝卜"},
+  {id:"shield",      name:"月盾初展",   desc:"第一次展开护罩"},
+  {id:"seal1",       name:"晓月初醒",   desc:"唤醒第一座月之封印"},
+  {id:"seal3",       name:"三月同辉",   desc:"唤醒全部三座封印"},
+  {id:"potion5",     name:"悬壶济世",   desc:"累计使用 5 瓶生命药水"},
+  {id:"shop3",       name:"挥金如土",   desc:"在杂货铺购买 3 件商品"},
+  {id:"boss",        name:"弑王之人",   desc:"击败月之王"},
+  {id:"win",         name:"月门已开",   desc:"完成旅程回家"},
+];
+const ACHV_KEY = "moonruins_achv_v1";
+let achvUnlocked = new Set();
+try{ achvUnlocked = new Set(JSON.parse(localStorage.getItem(ACHV_KEY) || "[]")); }catch(e){}
+function award(id){
+  if(achvUnlocked.has(id)) return;
+  const a = ACHIEVES.find(v => v.id === id);
+  if(!a) return;
+  achvUnlocked.add(id);
+  try{ localStorage.setItem(ACHV_KEY, JSON.stringify([...achvUnlocked])); }catch(e){}
+  toast(`🏆 成就解锁 — ${a.name}`);
+  SFX.gem();
+}
+let toastTimer = null;
+function toast(str){
+  const el = document.getElementById("toast");
+  el.textContent = str; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+/* ---------------- 胜利 / 开场 ---------------- */
+function winGame(){
+  G.won = true; SFX.seal(); award("win");
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}          // 通关：旅程完结，清档
+  const mm = String(Math.floor(G.playTime/60)).padStart(2,"0"), ss = String(Math.floor(G.playTime%60)).padStart(2,"0");
+  document.getElementById("winStats").innerHTML =
+    `旅程用时 ${mm}:${ss} · 星辉宝石 ${G.gems} / 6 · 胡萝卜 ${G.carrots} · 余下碎片 ${G.shards}<br>感谢游玩，月兔。`;
+  setTimeout(() => document.getElementById("win").classList.add("show"), 900);
+}
+document.getElementById("againBtn").onclick = () => location.reload();
+document.getElementById("startBtn").onclick = () => {
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}          // 新旅程：清掉旧档
+  document.getElementById("intro").classList.add("hide");
+  G.started = true; initAudio();
+  SFX.gem();
+  addLog("你在月痕广场醒来。蓝夜的遗迹在星光下泛着微光。");
+  addLog("传闻：三座月之封印沉睡在遗迹深处，集齐月光碎片即可唤醒它们。");
+  addLog("月宝匣散落在路上——里面可能有武器和装备。按 E 开启。");
+  addLog("右边的月痕杂货铺收胡萝卜——药水与武器，明码标价。");
+  addLog("旅程会自动存档——下次开场可以「继续旅程」。");
+  updateHUD();
+};
+document.getElementById("continueBtn").onclick = () => {
+  if(!loadGame()){ toast("存档读取失败"); return; }
+  document.getElementById("intro").classList.add("hide");
+  G.started = true; initAudio();
+  SFX.gem();
+  addLog("月光的记忆回来了——旅程继续。");
+  updateHUD();
+};
+
+/* ---------------- 存档（localStorage 持久化） ---------------- */
+const SAVE_KEY = "moonruins_save_v1";
+const SET_KEY = "moonruins_settings_v1";
+function saveSettings(){
+  try{ localStorage.setItem(SET_KEY, JSON.stringify(G.settings)); }catch(e){}
+}
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SET_KEY) || "null");
+    if(s) Object.assign(G.settings, s);
+  }catch(e){}
+}
+function saveGame(){
+  if(!G.started || G.won) return;
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1,
+      playTime: G.playTime, shards: G.shards, gems: G.gems, carrots: G.carrots,
+      kills: G.kills, deaths: G.deaths, carrotsTotal: G.carrotsTotal,
+      potionsUsed: G.potionsUsed, buys: G.buys, shieldUsed: G.shieldUsed,
+      seals: G.seals.slice(), log: G.log.slice(0, 20),
+      inv: G.inv, weapons: G.weapons.slice(), wIndex: G.wIndex,
+      chests: CHESTS.map(c => c.opened),
+      sealsDone: SEALS.map(s => s.done),
+      checkpoints: CHECKPOINTS.map(c => c.on),
+      pickups: PICKUPS.slice(0, PICKUP_ORIGIN_COUNT).map(p => p.taken),
+      enemies: ENEMIES.slice(0, ENEMY_ORIGIN_COUNT).map(e => ({alive: e.alive, hp: e.hp})),
+      player: {hp: P.hp, maxHp: P.maxHp, spawnX: P.spawnX, spawnY: P.spawnY},
+      portal: PORTAL.active,
+      boss: {active: BOSS.active, defeated: BOSS.defeated, hp: BOSS.hp},
+      patches: PATCHES.map(p => ({ready: p.ready, t: p.t})),
+    }));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(d.v !== 1) return false;
+    G.playTime = d.playTime || 0;
+    G.shards = d.shards|0; G.gems = d.gems|0; G.carrots = d.carrots|0;
+    G.kills = d.kills|0; G.deaths = d.deaths|0; G.carrotsTotal = d.carrotsTotal|0;
+    G.potionsUsed = d.potionsUsed|0; G.buys = d.buys|0; G.shieldUsed = d.shieldUsed|0;
+    G.seals = d.seals.slice();
+    G.log = (d.log || []).map(l => ({t: l.t, text: l.text, fresh: false}));
+    G.inv = d.inv || []; G.weapons = d.weapons || ["sword"]; G.wIndex = d.wIndex|0;
+    d.chests.forEach((v, i) => CHESTS[i].opened = v);
+    d.sealsDone.forEach((v, i) => { SEALS[i].done = v; if(v){ SEALS[i].glow = 1; document.getElementById("s"+i).classList.add("awake"); } });
+    d.checkpoints.forEach((v, i) => CHECKPOINTS[i].on = v);
+    for(let i = 0; i < PICKUP_ORIGIN_COUNT; i++) PICKUPS[i].taken = !!(d.pickups && d.pickups[i]);
+    PICKUPS.length = PICKUP_ORIGIN_COUNT;                       // 清掉上局战斗掉落
+    for(let i = ENEMIES.length - 1; i >= 0; i--) if(ENEMIES[i].summoned) ENEMIES.splice(i, 1);
+    d.enemies.forEach((v, i) => {
+      if(ENEMIES[i]){
+        ENEMIES[i].alive = v.alive;
+        ENEMIES[i].hp = ENEMIES[i].type === "sentinel" ? Math.min(v.hp, 3) : v.hp;   // 旧档炮台血量钳到新上限
+      }
+    });
+    Object.assign(P, {hp: d.player.hp, maxHp: d.player.maxHp, spawnX: d.player.spawnX, spawnY: d.player.spawnY});
+    P.x = P.spawnX; P.y = P.spawnY; P.vx = P.vy = 0; P.shieldT = 0; P.bind = null;
+    PORTAL.active = !!d.portal;
+    BOSS.active = !!d.boss.active; BOSS.defeated = !!d.boss.defeated; BOSS.hp = d.boss.hp;
+    BOSS.mode = "hover"; BOSS.cd = 100;
+    (d.patches || []).forEach((v, i) => { if(PATCHES[i]){ PATCHES[i].ready = v.ready; PATCHES[i].t = v.t; } });
+    parts.length = 0; texts.length = 0; projs.length = 0;
+    camX = Math.max(0, Math.min(WORLD_W - W, P.x - W*.42));
+    camY = Math.max(0, Math.min(WORLD_H - H, P.y - H*.58));
+    updateHUD();
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------------- 主循环 ---------------- */
+let _lastStep = 0, _stepCount = 0;
+function loop(){
+  const now = performance.now();
+  if(now - _lastStep >= 15.5){                 // 逻辑帧钳定 ~64fps：高刷屏不再加速游戏
+    _lastStep = now;
+    _stepCount++;
+    const sp = G.settings.speed;
+    const run = sp >= 1 ? true : (sp >= .75 ? (_stepCount % 4 !== 3) : (_stepCount % 2 === 0));
+    if(run) step();
+    if(G.started && !G.won && _stepCount % 480 === 0) saveGame();   // 每 8 秒自动存档
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+loadSettings();
+let _hasSave = false;
+try{ _hasSave = !!localStorage.getItem(SAVE_KEY); }catch(e){}
+if(_hasSave) document.getElementById("continueBtn").style.display = "inline-block";
+updateHUD();
+loop();
+addEventListener("beforeunload", () => { if(G.started && !G.won) saveGame(); });
+</script>
+</body>
+</html>
