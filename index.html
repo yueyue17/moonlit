@@ -258,7 +258,8 @@
   .df-vig{position:absolute;inset:0;
     background:radial-gradient(ellipse at 50% 46%, transparent 50%, rgba(4,8,20,.4) 100%)}
   /* 顶部中央封印：固定水平居中（不带任何动画，避免 transform 被覆盖） */
-  #sealTracker{left:50%;transform:translateX(-50%)}
+  #sealTracker{left:50%;transform:translateX(-50%);transition:opacity .3s ease, transform .3s ease}
+  #sealTracker.bossHide{opacity:0;transform:translateX(-50%) translateY(-8px)}
 </style>
 </head>
 <body>
@@ -1644,14 +1645,19 @@ function drawBoss(){
   ctx.fillStyle = "rgba(223,234,255,.9)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
   ctx.fillText("👑 月之王", x, bossTop - 10);
   ctx.restore();
-  // 顶部大血条
-  const bw = Math.min(420, W*.5), bx = W/2 - bw/2, by = 64;
-  ctx.fillStyle = "rgba(10,18,38,.72)"; roundRect(bx-2, by-2, bw+4, 16, 8); ctx.fill();
+  // 顶部大血条：紧贴边框下沿、标题下方；Boss 战期间封印条让位
+  const bw = Math.min(420, W*.42), bx = W/2 - bw/2, by = Math.round(H*.125);
+  ctx.fillStyle = "rgba(10,18,38,.85)"; roundRect(bx-4, by-4, bw+8, 22, 11); ctx.fill();
+  ctx.strokeStyle = "rgba(255,217,138,.5)"; ctx.lineWidth = 1;
+  roundRect(bx-4, by-4, bw+8, 22, 11); ctx.stroke();
   const hpg = ctx.createLinearGradient(bx, 0, bx+bw, 0);
   hpg.addColorStop(0, "#c9a0ff"); hpg.addColorStop(1, "#ffd98a");
-  ctx.fillStyle = hpg; roundRect(bx, by, bw * Math.max(0, BOSS.hp/BOSS.maxHp), 12, 6); ctx.fill();
-  ctx.fillStyle = "rgba(223,234,255,.8)"; ctx.font = "10px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(`月之王 · 阶段 ${BOSS.phase} · ${Math.max(0, BOSS.hp)}/${BOSS.maxHp}`, W/2, by + 27);
+  ctx.fillStyle = hpg; roundRect(bx, by, bw * Math.max(0, BOSS.hp/BOSS.maxHp), 14, 7); ctx.fill();
+  ctx.textAlign = "center";
+  ctx.font = "600 14px 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif";
+  const bt = `月之王 · 阶段 ${BOSS.phase} · ${Math.max(0, BOSS.hp)}/${BOSS.maxHp}`;
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,10,24,.9)"; ctx.strokeText(bt, W/2, by + 38);
+  ctx.fillStyle = "#ffe9b0"; ctx.fillText(bt, W/2, by + 38);
 }
 function drawCheckpoints(){
   return;   // 小旗子已移除（检查点逻辑保留，复活点仍然生效）
@@ -2396,6 +2402,8 @@ function updateHint(){
     el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
   }
   el.style.display = t ? "block" : "none";
+  // Boss 战期间封印条让位给顶部血条
+  document.getElementById("sealTracker").classList.toggle("bossHide", BOSS.active && !BOSS.defeated);
   document.getElementById("dashFill").style.width = (100 * (1 - P.dashCd / P.dashMax)) + "%";
   const sb = document.getElementById("shieldStat");
   if(P.shieldT > 0){ sb.style.display = "inline-block"; document.getElementById("rShield").textContent = Math.ceil(P.shieldT/60); }
