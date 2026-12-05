@@ -42,7 +42,7 @@
   .res .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:0;margin-right:6px}
   .res .resIcon{width:19px;height:19px;object-fit:contain;image-rendering:pixelated;
     vertical-align:-4px;margin-right:6px;filter:drop-shadow(0 0 5px rgba(143,208,255,.35))}
-  #sealTracker{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+  #sealTracker{position:absolute;top:15vh;left:50%;transform:translateX(-50%);display:flex;gap:10px}
   .seal{width:22px;height:22px;transform:rotate(45deg);border:1.5px solid rgba(223,234,255,.4);
     opacity:.35;transition:all .6s;border-radius:4px}
   .seal.awake{opacity:1;border-color:#fff;background:linear-gradient(135deg,#bfe6ff,#ffd98a);
@@ -50,7 +50,7 @@
   #dashBox{width:64px;height:5px;background:rgba(223,234,255,.15);border-radius:3px;overflow:hidden;margin-top:4px}
   #dashFill{height:100%;width:100%;background:linear-gradient(90deg,#7fd8ff,#dfeaff);border-radius:3px}
 
-  #hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(223,234,255,.92);
+  #hint{position:absolute;bottom:14.5vh;left:50%;transform:translateX(-50%);color:rgba(223,234,255,.92);
     font-size:13px;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.7);
     background:rgba(10,18,38,.55);padding:7px 20px;border-radius:20px;border:1px solid rgba(143,208,255,.2);
     backdrop-filter:blur(4px);white-space:nowrap}
@@ -193,23 +193,49 @@
   #winCard button{padding:11px 44px;font-size:14px;letter-spacing:.3em;background:transparent;color:var(--moon);
     border:1px solid rgba(143,208,255,.5);border-radius:24px;cursor:pointer}
   #winCard button:hover{background:rgba(143,208,255,.14)}
+/* ================= 月灵花卡牌 ================= */
+  #cardModal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,20,.74);backdrop-filter:blur(7px);perspective:1000px}
+  #cardModal.show{display:flex}
+  #card3d{transform-style:preserve-3d;transition:transform .1s ease-out;will-change:transform}
+  .pcard{position:relative;width:426px;max-width:92vw;background:#0f1930;border:4px solid #c9a24a;
+    box-shadow:0 0 0 2px #1b243a,0 0 0 7px #0b1324,0 26px 70px rgba(0,0,0,.7),inset 0 0 0 2px #2b3a5c,0 0 20px rgba(255,217,138,.14);
+    padding:9px;animation:cardGlow 3.6s ease-in-out infinite;image-rendering:pixelated}
+  @keyframes cardGlow{
+    0%,100%{box-shadow:0 0 0 2px #1b243a,0 0 0 7px #0b1324,0 26px 70px rgba(0,0,0,.7),inset 0 0 0 2px #2b3a5c,0 0 20px rgba(255,217,138,.14)}
+    50%{box-shadow:0 0 0 2px #1b243a,0 0 0 7px #0b1324,0 26px 70px rgba(0,0,0,.7),inset 0 0 0 2px #2b3a5c,0 0 42px rgba(255,217,138,.42)}
+  }
+  .pcard-top img{width:400px;height:320px;display:block;image-rendering:pixelated;outline:2px solid #2b3a5c;outline-offset:-2px}
+  .pcard-body{position:relative;margin-top:8px;width:400px;
+    background:linear-gradient(180deg,#efe3c6,#dcc9a4);
+    box-shadow:inset 0 0 0 2px #2b3a5c, inset 0 0 0 4px rgba(120,90,50,.18)}
+  #cardText{width:400px;height:240px;display:block}
+  .pcard-new{position:absolute;top:-13px;right:12px;background:#a83232;color:#f6e7d0;
+    font-size:10px;letter-spacing:.16em;padding:3px 9px;border:2px solid #7a1f1f;display:none}
+  .cardCloseHint{text-align:center;color:rgba(223,234,255,.62);font-size:11px;letter-spacing:.3em;margin-top:12px}
+  .cardGrid{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .cardSlot{width:150px;text-align:center}
+  .cardBox{position:relative;border:3px solid #c9a24a;background:#0d1526;padding:4px;
+    transition:transform .22s, box-shadow .22s;cursor:pointer}
+  .cardSlot.lock .cardBox{cursor:default}
+  .cardSlot.got:hover .cardBox{transform:translateY(-5px) scale(1.045);box-shadow:0 0 26px rgba(255,217,138,.3)}
+  .cardImg{width:100%;display:block;image-rendering:pixelated}
+  .cardSlot.lock .cardImg{filter:brightness(.16) saturate(.2)}
+  .cardName{display:block;font-size:11px;color:#ffd98a;margin-top:7px;letter-spacing:.12em}
+  .cardSlot.lock .cardName{color:rgba(223,234,255,.35)}
+  .cardNum{font-size:10px;color:rgba(223,234,255,.4);margin-top:2px}
+  .cardTip{text-align:center;font-size:11px;color:rgba(223,234,255,.5);margin-top:16px;letter-spacing:.08em}
 /* ================= 梦核 UI：全包裹边框（静态、无卡片、无动效） ================= */
   :root{ --dream-lav:#c9b7ff; --dream-mint:#a9f0d8; --dream-pink:#ffc6dd; }
   #hud, #hint{ z-index:6; }
-  #hud{ padding:18px 26px; }
+  #hud{ padding:15vh 11vw; }
   #dreamFrame{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-  .df-edge{position:absolute;inset:10px;border-radius:24px;
-    border:1px solid rgba(196,226,255,.22);
-    box-shadow:inset 0 0 46px rgba(120,170,255,.16), inset 0 0 130px rgba(80,120,200,.12),
-               0 0 26px rgba(120,180,255,.10)}
-  .df-edge::before{content:"";position:absolute;inset:7px;border-radius:18px;
-    border:1px solid rgba(196,226,255,.10);
-    background:linear-gradient(180deg, rgba(140,190,255,.07), transparent 20%, transparent 80%, rgba(150,190,255,.06))}
-  .df-gem{position:absolute;top:7px;left:50%;width:9px;height:9px;
-    transform:translateX(-50%) rotate(45deg);
-    border:1px solid rgba(210,238,255,.55);background:rgba(160,210,255,.25);
-    box-shadow:0 0 10px 2px rgba(140,200,255,.35)}
-  .df-gem.b{top:auto;bottom:7px}
+  .df-edge{position:absolute;inset:0;
+    background:url("assets/asset-frame.webp?v=4") center/100% 100% no-repeat;
+    image-rendering:pixelated}
+  .df-edge::before{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 70px rgba(4,8,20,.30)}
+  .df-gem{display:none}
   .df-mist{position:absolute;border-radius:50%;filter:blur(52px);opacity:.5;mix-blend-mode:screen}
   .m1{width:46vw;height:36vw;left:-12vw;top:-14vw;
     background:radial-gradient(circle, rgba(126,166,255,.34), transparent 66%)}
@@ -221,8 +247,16 @@
     background:repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px)}
   .df-grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>")}
+  #frameTitle{position:absolute;top:3.6vh;left:50%;transform:translateX(-50%);
+    pointer-events:none;z-index:4}
+  #frameTitle img{display:block;width:min(30vh,420px);height:auto;
+    filter:drop-shadow(0 2px 3px rgba(8,12,26,.55))}
+  #frameCredit{position:absolute;bottom:6.7vh;left:50%;transform:translateX(-50%);
+    pointer-events:none;z-index:4}
+  #frameCredit img{display:block;width:min(8.5vh,110px);height:auto;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   .df-vig{position:absolute;inset:0;
-    background:radial-gradient(ellipse at 50% 46%, transparent 54%, rgba(6,10,24,.42) 100%)}
+    background:radial-gradient(ellipse at 50% 46%, transparent 50%, rgba(4,8,20,.4) 100%)}
   /* 顶部中央封印：固定水平居中（不带任何动画，避免 transform 被覆盖） */
   #sealTracker{left:50%;transform:translateX(-50%)}
 </style>
@@ -233,7 +267,9 @@
   <div id="dreamFrame" aria-hidden="true">
     <div class="df-mist m1"></div><div class="df-mist m2"></div><div class="df-mist m3"></div>
     <div class="df-edge"></div>
-    <span class="df-gem"></span><span class="df-gem b"></span>
+    <div id="frameTitle"><img src="assets/asset-title.png?v=1" alt="月兔遗迹"></div>
+    <div id="frameCredit"><img src="assets/asset-credit.png?v=1" alt="@yueyue"></div>
+    <span class="df-gem b"></span>
     <div class="df-scan"></div>
     <div class="df-grain"></div>
     <div class="df-vig"></div>
@@ -265,6 +301,7 @@
         <button data-t="journey" class="on">旅程</button>
         <button data-t="log">日志</button>
         <button data-t="inv">背包 · 装备</button>
+        <button data-t="cards">卡牌收藏</button>
         <button data-t="settings">设置</button>
       </div>
       <div id="page"></div>
@@ -280,14 +317,14 @@
            style="width:120px;image-rendering:pixelated;display:block;margin:8px auto 2px;
                   filter:drop-shadow(0 6px 18px rgba(143,208,255,.4))">
       <p>你是一只从月辉中醒来的小兔子。蓝夜的遗迹深处，<b style="color:var(--cyan)">三座月之封印</b>沉睡已久。</p>
-      <p>沿路收集月光碎片与<b style="color:#ffb36b">胡萝卜</b>——胡萝卜是硬通货，去<b style="color:#ffb36b">月痕杂货铺</b>可以换生命药水与更强的武器。</p>
-      <p>打开月宝匣获得武器装备，在<b style="color:var(--gold)">背包 · 装备</b>页一键换装，<b style="color:var(--gold)">唤醒三座封印，点亮回家的传送门</b>。</p>
+      <p>沿路收集月光碎片与<b style="color:#ffb36b">胡萝卜</b>——胡萝卜是硬通货，去<b style="color:#ffb36b">杂货铺</b>可以换生命药水与更强的武器。</p>
+      <p>打开月光宝匣获得武器装备，在<b style="color:var(--gold)">背包 · 装备</b>页一键换装，<b style="color:var(--gold)">唤醒三座封印，点亮回家的传送门</b>。</p>
       <div class="keys">
         <span class="key"><b>A / D</b>移动</span><span class="key"><b>SPACE</b>跳跃 / 二段跳</span>
         <span class="key"><b>O</b>攻击 · 远程自动索敌</span><span class="key"><b>TAB</b>切换武器</span>
         <span class="key"><b>H</b>喝药水</span><span class="key"><b>SHIFT</b>冲刺</span>
         <span class="key"><b>Q</b>藤蔓束缚</span><span class="key"><b>F</b>护罩 · 3🥕</span>
-        <span class="key"><b>E</b>交互 / 商店</span>
+        <span class="key"><b>E</b>交互 / 杂货铺</span>
         <span class="key"><b>ESC</b>主菜单 · 背包</span>
       </div>
       <div class="btns">
@@ -299,10 +336,21 @@
 
   <div id="shopOv">
     <div id="shopPanel">
-      <header><h2 id="shopName">月痕杂货铺</h2><span id="shopCarrots">🥕 0</span></header>
+      <header><h2 id="shopName">杂货铺</h2><span id="shopCarrots">🥕 0</span></header>
       <p class="shopSlogan">"胡萝卜才是硬通货，小兔子。" —— 商人兔</p>
       <div id="goods"></div>
       <button id="shopClose">打烊 · ESC</button>
+    </div>
+  </div>
+
+  <div id="cardModal">
+    <div id="card3d">
+      <div class="pcard">
+        <div class="pcard-top"><img id="cardArt" alt=""></div>
+        <div class="pcard-body"><canvas id="cardText" width="400" height="240"></canvas></div>
+        <div class="pcard-new" id="cardNew">新 · 月灵花</div>
+      </div>
+      <div class="cardCloseHint">点击任意处收起</div>
     </div>
   </div>
 
@@ -349,13 +397,15 @@ if(RABBIT_SRC){
 }
 
 /* 生图场景素材（assets/ 相对路径，本地与 GitHub Pages 均可用） */
-const SHOP_IMG  = new Image(); SHOP_IMG.src  = "assets/shop-stall-small.png?v=2";
+const SHOP_IMG  = new Image(); SHOP_IMG.src  = "assets/asset-shop-front.png?v=1";
 const CHEST_IMG  = new Image(); CHEST_IMG.src  = "assets/asset-chest-flat-closed.png?v=8";
 const CHEST_OPEN_IMG = new Image(); CHEST_OPEN_IMG.src = "assets/asset-chest-flat-open.png?v=8";
 const ENEMY_IMG = {
-  slime:  (() => { const i = new Image(); i.src = "assets/asset-enemy-slime.png?v=8";  return i; })(),
-  moth:   (() => { const i = new Image(); i.src = "assets/enemy-moth.png?v=2";   return i; })(),
+  slime:  (() => { const i = new Image(); i.src = "assets/asset-enemy-slime.png?v=12";  return i; })(),
+  mothA:  (() => { const i = new Image(); i.src = "assets/asset-moth-a.png?v=3";  return i; })(),   // 振翅
+  mothB:  (() => { const i = new Image(); i.src = "assets/asset-moth-b.png?v=3";  return i; })(),   // 落翅
 };
+const SPIKE_IMG = new Image(); SPIKE_IMG.src = "assets/asset-spike.png?v=3";
 const BOSS_IMG = new Image(); BOSS_IMG.src = "assets/boss-moon-king-small.png?v=2";
 const ORB_P_IMG = new Image(); ORB_P_IMG.src = "assets/asset-orb-moonlight.png?v=4";   // 法杖弹幕
 const ORB_B_IMG = new Image(); ORB_B_IMG.src = "assets/asset-orb-boss.png?v=4";        // Boss 弹幕
@@ -403,6 +453,8 @@ const G = {
   inv: [{id:"sword", icon:"🥕", name:"胡萝卜短剑", desc:"最初的伙伴——一根特别硬的胡萝卜。", kind:"weapon"}],
   weapons: ["sword"], wIndex: 0,   // 已拥有武器的 id 列表
   shopOpen: null,                  // 当前打开的商店
+  cards: [],                       // 已收集的月灵花卡牌
+  cardOpen: false,                 // 卡牌展示中（暂停）
   kills: 0, deaths: 0, carrotsTotal: 0, potionsUsed: 0, buys: 0, shieldUsed: 0,
   settings: { volume: 1, shake: true, shieldFx: true, speed: 1, invincible: false, halfDamage: false },
   playTime: 0, paused: false, started: false,
@@ -472,6 +524,12 @@ addEventListener("keydown", e => {
     if(["Space","ArrowUp","ArrowDown","Tab"].includes(e.code)) e.preventDefault();
     return;
   }
+  if(G.cardOpen){                       // 卡牌展示中：点击/ESC/E 收起
+    keys[e.code] = true;
+    if(e.code === "Escape" || e.code === "KeyE" || e.code === "Enter") closeCard();
+    if(["Space","ArrowUp","ArrowDown","Tab"].includes(e.code)) e.preventDefault();
+    return;
+  }
   if(e.code === "Escape" && G.started && !G.won){ togglePause(); return; }   // ESC 呼出主菜单
   if(["Space","ArrowUp","ArrowDown","Tab"].includes(e.code)) e.preventDefault();
   if(!keys[e.code]) pressed[e.code] = true;
@@ -484,22 +542,25 @@ addEventListener("keydown", e => {
   if(e.code === "KeyH") usePotion();
   if(e.code === "KeyF") tryShield();
 });
-addEventListener("keyup", e => keys[e.code] = false);
+addEventListener("keyup", e => {
+  keys[e.code] = false;
+  if(e.code === "KeyS" && P.bind && (P.vine || 0) > .12) P.springReq = true;
+});
 
 /* ---------------- 平台 / 关卡数据（间距全部重新标定，垂直 ≤ 110px） ---------------- */
 const PLATFORMS = [
   // Z0 起始广场（安全区，无敌人）
-  {x:-100, y:1450, w:1010, h:90,  kind:"stone"},
-  {x:600,  y:1250, w:200,  h:22,  kind:"glass"},     // 隐藏高台 → 宝箱5
+  {x:-100, y:1450, w:620,  h:54,  kind:"stone"},
+  {x:600,  y:1250, w:200,  h:22,  kind:"glass"},     // 隐藏高台 → 月光宝匣
   {x:950,  y:1390, w:210,  h:22,  kind:"glass"},
   {x:1220, y:1320, w:210,  h:22,  kind:"glass"},
   // Z1 低层遗迹
-  {x:1450, y:1330, w:500,  h:80,  kind:"stone"},    // 敌人巡逻台 + 宝箱1
+  {x:1450, y:1330, w:500,  h:80,  kind:"stone"},    // 敌人巡逻台 + 月光宝匣
   {x:1820, y:1240, w:210,  h:22,  kind:"glass"},
   {x:2080, y:1170, w:210,  h:22,  kind:"glass"},
   // Z2 藤蔓林
   {x:2350, y:1100, w:270,  h:24,  kind:"vine"},
-  {x:2450, y:850,  w:190,  h:22,  kind:"vine"},     // 高枝 → 宝箱2
+  {x:2450, y:850,  w:190,  h:22,  kind:"vine"},     // 高枝 → 月光宝匣
   {x:2700, y:1030, w:250,  h:22,  kind:"glass"},
   {x:2700, y:760,  w:170,  h:22,  kind:"glass"},     // 宝石高台
   {x:3050, y:1000, w:310,  h:34,  kind:"stone"},    // 封印①
@@ -507,12 +568,12 @@ const PLATFORMS = [
   {x:3650, y:1000, w:230,  h:22,  kind:"glass"},
   // Z3 断桥高塔
   {x:3950, y:920,  w:270,  h:22,  kind:"glass"},
-  {x:4250, y:830,  w:250,  h:22,  kind:"glass"},    // 宝箱3
+  {x:4250, y:830,  w:250,  h:22,  kind:"glass"},    // 月光宝匣
   {x:4500, y:760,  w:330,  h:34,  kind:"stone"},     // 封印②
-  {x:4800, y:680,  w:230,  h:22,  kind:"glass"},
+  {x:4800, y:680,  w:230,  h:22,  kind:"glass"},    // 封印③
   // Z4 王座台地
   {x:5100, y:640,  w:270,  h:24,  kind:"vine"},
-  {x:5400, y:580,  w:290,  h:36,  kind:"stone"},    // 封印③
+  {x:5400, y:580,  w:290,  h:36,  kind:"stone"},    // 石卫炮塔②
   {x:5750, y:520,  w:230,  h:22,  kind:"glass"},
   {x:5950, y:470,  w:340,  h:44,  kind:"stone"},    // 传送门
 ];
@@ -521,9 +582,9 @@ const ANCHORS = [
   {x:3900, y:720}, {x:4470, y:580}, {x:5050, y:540},
 ];
 const SEALS = [
-  {x:3320, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
+  {x:3205, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
   {x:4665, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
-  {x:5540, y:522,  name:"折射月封印", sub:"Seal of Refraction", cost:24, done:false, glow:0},
+  {x:5545, y:522,  name:"折射月封印", sub:"Seal of Refraction", cost:24, done:false, glow:0},
 ];
 for(const s of SEALS){                        // 封印底边吸附所在平台顶面
   let best = null;
@@ -532,6 +593,24 @@ for(const s of SEALS){                        // 封印底边吸附所在平台�
   s.baseY = best === null ? s.y + 30 : best;
 }
 const PORTAL = {x:6140, y:400, active:false, t:0};
+/* 月灵花彩蛋：挂在藤蔓锚点下方 130px，只有按 Q 荡起来才够得到 */
+const EGGS = [
+  {x:3810, y:570, card:0, anchor:3},   // 断桥锚点斜上方（左 90 / 上 150）
+  {x:4380, y:430, card:1, anchor:4},   // 王座前锚点斜上方
+  {x:4960, y:390, card:2, anchor:5},   // 藤台锚点斜上方
+];
+const CARDS = [
+  {id:"change", name:"嫦娥奔月", art:"assets/asset-card-change.png?v=2",
+   source:"唐 · 李商隐《嫦娥》",
+   lines:["云母屏风烛影深","长河渐落晓星沉","嫦娥应悔偷灵药","碧海青天夜夜心"]},
+  {id:"rabbit", name:"玉兔捣药", art:"assets/asset-card-rabbit.png?v=2",
+   source:"唐 · 李白《把酒问月》",
+   lines:["白兔捣药秋复春","嫦娥孤栖与谁邻","今人不见古时月","今月曾经照古人"]},
+  {id:"wugang", name:"吴刚伐桂", art:"assets/asset-card-wugang.png?v=2",
+   source:"唐 · 段成式《酉阳杂俎》",
+   lines:["旧言月中有桂，有蟾蜍","故异书言月桂高五百丈","下有一人常斫之，树创随合","人姓吴名刚，学仙有过，谪令伐树"]},
+];
+const EGG_IMG = new Image(); EGG_IMG.src = "assets/asset-moonlaurel.png?v=1";
 const CHECKPOINTS = [
   {x:200,  y:1410, on:true,  name:"月痕广场"},
   {x:1600, y:1290, on:false, name:"低层遗迹"},
@@ -546,7 +625,7 @@ const CHESTS = [
   {x:4290, y:792,  item:"boots", opened:false},  // 4250 玻璃桥
   {x:6000, y:432,  item:"amulet",opened:false},  // 5950 门台（原 x5900 悬在台缘外，几乎够不到）
 ];
-for(const c of CHESTS){                       // 宝箱底边吸附到所在平台顶面
+for(const c of CHESTS){                       // 月光宝匣底边吸附到所在平台顶面
   let best = null;
   for(const pl of PLATFORMS)
     if(c.x > pl.x && c.x < pl.x + pl.w && pl.y >= c.y - 6 && (best === null || pl.y < best)) best = pl.y;
@@ -581,17 +660,17 @@ const SHOP_GOODS = [                    // 物价减半后：药水 8 / 匕首 3
 ];
 const BUFF_TIME = { haste: 15*60, power: 12*60 };   // 迅捷 15s / 力量 12s（帧）
 const SHOPS = [
-  {x:480,  y:1450, name:"月痕杂货铺"},
-  {x:4060, y:920,  name:"断桥月亮摊"},
+  {x:400,  y:1450, name:"杂货铺"},
+  {x:4060, y:920,  name:"杂货铺"},
 ];
 function scatter(type, pts){ return pts.map(([x,y]) => ({x, y, type, taken:false, bob:Math.random()*6.28})); }
 /* 敌人掉落的胡萝卜：向下寻落到最近的平台顶，避免悬在半空拿不到 */
-/* 地图去重叠：采集物自动避让大件物件（宝箱/封印/炮塔/商店/敌人） */
+/* 地图去重叠：采集物自动避让大件物件（月光宝匣/封印/炮塔/杂货铺/敌人） */
 function declutterPickups(){
   const blockers = [];
   for(const c of CHESTS) blockers.push({x: c.x, y: c.baseY ?? c.y, r: 46});
   for(const s of SEALS)  blockers.push({x: s.x, y: s.baseY ?? (s.y + 30), r: 54});
-  for(const s of SHOPS)  blockers.push({x: s.x, y: s.y, r: 60});
+  for(const s of SHOPS)  blockers.push({x: s.x, y: s.y, r: 72});
   for(const e of ENEMIES){
     if(!e.alive) continue;
     const by = e.baseY ?? e.y;
@@ -662,21 +741,21 @@ function dropCarrots(e, n){
   }
 }
 const PICKUPS = [
-  ...scatter("shard", [[500,1400],[800,1390],[1000,1340],[1300,1270],[1600,1280],[1900,1200],
+  ...scatter("shard", [[460,1400],[960,1370],[1000,1340],[1300,1270],[1600,1280],[1900,1200],
     [2150,1130],[2400,1060],[2600,990],[2800,970],[3150,950],[3450,1040],[3700,960],
     [4000,880],[4300,790],[4550,720],[4850,640],[5150,600],[5450,540],[5800,480],
     [2500,800],[2700,720],[340,1390],[1750,1230],[3950,860],[4700,700],[5250,580],
-    [380,1438],[700,1438],[1050,1378],[1390,1308],[1720,1318],[2000,1228],[2280,1158],
+    [380,1438],[580,1438],[1050,1378],[1390,1308],[1720,1318],[2000,1228],[2280,1158],
     [2560,1088],[2900,1018],[2800,748],[3300,988],[3600,1068],[3750,988],[4150,908],
     [4400,818],[4750,748],[5000,668],[5300,628],[5650,568],[6200,458]]),
   ...scatter("gem",   [[700,1210],[2750,720],[2900,700],[4600,660],[5300,560],[6060,430]]),
-  ...scatter("carrot",[[530,1438],[880,1438],[700,1238],[1100,1378],[1330,1308],[1580,1318],
+  ...scatter("carrot",[[300,1438],[760,1238],[700,1238],[1100,1378],[1330,1308],[1580,1318],
     [1900,1228],[2150,1158],[2420,1088],[2760,1018],[3120,988],[3480,1068],[3720,988],
     [4180,898],[4330,818],[4650,748],[4870,668],[5160,628],[5460,568],[5820,508]]),
 ];
 /* 胡萝卜田：走近即摘，20 秒后重新长出（可再生货币来源） */
 const PATCHES = [
-  {x:320,  y:1440, ready:true, t:0}, {x:780,  y:1440, ready:true, t:0},
+  {x:240,  y:1440, ready:true, t:0}, {x:520,  y:1440, ready:true, t:0},
   {x:1060, y:1380, ready:true, t:0}, {x:1700, y:1320, ready:true, t:0},
   {x:2180, y:1160, ready:true, t:0}, {x:2850, y:1020, ready:true, t:0},
   {x:3300, y:990,  ready:true, t:0}, {x:4150, y:910,  ready:true, t:0},
@@ -686,14 +765,14 @@ const PATCHES = [
 /* 敌人：四种类型，四种攻击方式
    slime 月泥（巡逻接触） / moth 幽光蝶（俯冲） / sentinel 石卫（远程弹幕） / spike 石地刺（靠近冒头） */
 const ENEMIES = [
-  {type:"slime",    x:1650, y:1302, minX:1480, maxX:1920, hp:2, alive:true, t:0, dir:1},
-  {type:"slime",    x:3150, y:972,  minX:3070, maxX:3240, hp:2, alive:true, t:2, dir:-1},
-  {type:"slime",    x:4545, y:732,  minX:4510, maxX:4590, hp:3, alive:true, t:4, dir:1},
+  {type:"slime",    x:1760, y:1302, minX:1650, maxX:1920, hp:2, alive:true, t:0, dir:1},
+  {type:"slime",    x:3560, y:1052, minX:3520, maxX:3600, hp:2, alive:true, t:2, dir:-1},
+  {type:"slime",    x:4920, y:652,  minX:4860, maxX:4990, hp:3, alive:true, t:4, dir:1},
   {type:"moth",     x:2500, y:980,  bx:2500, by:980, hp:2, alive:true, t:0,  dive:0},
   {type:"moth",     x:3300, y:900,  bx:3300, by:900, hp:2, alive:true, t:2,  dive:0},
   {type:"moth",     x:4700, y:640,  bx:4700, by:640, hp:3, alive:true, t:4,  dive:0},
   {type:"sentinel", x:4375, y:800,  hp:3, alive:true, t:0,  cd:120},
-  {type:"sentinel", x:5660, y:540,  hp:3, alive:true, t:3,  cd:60},
+  {type:"sentinel", x:5235, y:600,  hp:3, alive:true, t:3,  cd:60},
   {type:"spike",    x:1500, y:1310, hp:1, alive:true, t:0, popT:0},
   {type:"spike",    x:2100, y:1150, hp:1, alive:true, t:1, popT:0},
   {type:"spike",    x:3420, y:1062, hp:1, alive:true, t:2, popT:0},
@@ -898,7 +977,7 @@ function equipWeapon(id){
   addLog(`已装备 ${d.icon} ${d.name}`);
 }
 function switchWeapon(){
-  if(G.weapons.length < 2) { addLog("还没有第二件武器——月宝匣或杂货铺也许有。"); return; }
+  if(G.weapons.length < 2) { addLog("还没有第二件武器——月光宝匣或杂货铺也许有。"); return; }
   G.wIndex = (G.wIndex + 1) % G.weapons.length;
   const d = curWeaponDef();
   SFX.pickup(); updateHUD();
@@ -955,7 +1034,7 @@ function tryBind(){
   if(P.bind){ P.bind = null; return; }
   const range = 170;
   const a = ANCHORS.find(a => Math.hypot(P.x - a.x, P.y - a.y) < range);
-  if(a){ P.bind = a; SFX.pickup(); logOnce("bind", "藤蔓缚住了你——摆动中再按 Q 松开，借惯性飞出去。"); }
+  if(a){ P.bind = a; P.vine = 0; P.springReq = false; SFX.pickup(); logOnce("bind", "藤蔓缚住了你——A/D 摇荡，按住 S 下压、松手弹起；再按 Q 松开。"); }
 }
 let _once = {};
 function logOnce(k, t){ if(!_once[k]){ _once[k] = 1; addLog(t); } }
@@ -1012,9 +1091,9 @@ function tryInteract(){
 function openChest(c){
   c.opened = true; c.openedAt = G.playTime; SFX.chest(); G.shake = 5;
   burst(c.x, c.y - 14, 30, "#ffd98a", 3.5);
-  giveItem(c.item, null, null, null, null, true);   // 收获只在宝箱上方展示一次
+  giveItem(c.item, null, null, null, null, true);   // 收获只在宝匣上方展示一次
   const cdef = ITEM_DEFS[c.item];
-  if(cdef) floatText(c.x, c.y - 36, `${cdef.icon} ${cdef.name}`, "#ffd98a");   // 宝箱上方同步展示收获
+  if(cdef) floatText(c.x, c.y - 36, `${cdef.icon} ${cdef.name}`, "#ffd98a");   // 宝匣上方同步展示收获
   if(c.item === "staff") addLog("按 O 发射星辉弹——会自动锁定附近的敌人与 Boss；TAB 切换武器。");
   if(c.item === "amulet"){
     P.maxHp = 7; P.hp = Math.min(P.maxHp, P.hp + 2); SFX.heal(); updateHearts();
@@ -1061,7 +1140,7 @@ function hurt(n, dirx=0){
 
 /* ---------------- 物理 & 逻辑更新 ---------------- */
 function step(){
-  if(!G.started || G.paused || G.won || G.shopOpen) return;
+  if(!G.started || G.paused || G.won || G.shopOpen || G.cardOpen) return;
   G.playTime += 1/60;
   if(G.buffs.haste > 0) G.buffs.haste--;
   if(G.buffs.power > 0) G.buffs.power--;
@@ -1071,19 +1150,54 @@ function step(){
   /* —— 水平移动：更柔和的加速 —— */
   if(P.bind){
     const a = P.bind, dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy) || 1;
-    const f = (d - 130) * 0.02;
+    // 按住 S：下压、藤蔓拉长并蓄力；松手或蓄满后向上弹起
+    const sinking = !!keys["KeyS"];
+    if(sinking){
+      P.vine = Math.min(1, (P.vine || 0) + .024);
+      P.vy = Math.min(P.vy + .12, 2.0);
+      if(Math.random() < .25) parts.push({x:P.x, y:P.y-10, vx:(Math.random()-.5)*.7, vy:-.4, life:.5, color:"#cfe8ff", size:1.4});
+    } else {
+      P.vine = Math.max(0, (P.vine || 0) - .08);
+    }
+    if(P.vine >= 1) P.springReq = true;
+    const ropeLen = 130 + (P.vine || 0)*70;
+    const f = (d - ropeLen) * 0.02;
     P.vx += dx/d*f + (right ? .30 : 0) - (left ? .30 : 0);
     P.vy += dy/d*f*.6 + GRAV*.42;
     P.vx *= .985;
-    if(d > 310) P.bind = null;
+    if(d > 420) P.bind = null;
+    if(P.springReq && P.bind){
+      P.springReq = false;
+      const c = Math.max(.25, P.vine || .25);
+      P.bind = null;
+      // 沿着藤蔓方向（角色指向锚点的径向）弹射
+      const ux = dx / d, uy = dy / d;
+      const power = 15 + 8*c;
+      P.vx = ux * power;
+      P.vy = uy * power;
+      P.vine = 0;
+      P.vineAir = 100;
+      SFX.djump();
+      award("vine_spring");
+      burst(P.x, P.y, 28, "#cfe8ff", 4);
+      burst(P.x, P.y, 18, "#ffd98a", 3);
+    }
     if(Math.random() < .35) parts.push({x:P.x, y:P.y-12, vx:0, vy:-.6, life:.6, color:"#7fae9a", size:1.6});
   } else {
+    if(P.vineAir > 0){
+      P.vineAir--;
+      const goal = EGGS.find(e => !G.cards.includes(e.card) && Math.hypot(e.x - P.x, e.y - P.y) < 420);
+      if(goal){
+        const gx = goal.x - P.x, gy = goal.y - P.y, gd = Math.hypot(gx, gy) || 1;
+        P.vx += gx/gd*.20; P.vy += gy/gd*.10;
+      }
+    }
     const hasteK = G.buffs.haste > 0 ? 1.45 : 1;
     const accel = (P.grounded ? MOVE : MOVE*.72) * hasteK;
     if(right){ P.vx += accel; P.face = 1; }
     if(left ){ P.vx -= accel; P.face = -1; }
-    if(!left && !right) P.vx *= P.grounded ? FRICT : AIRCTL;
-    const maxvx = MAXVX * hasteK;
+    if(!left && !right) P.vx *= P.grounded ? FRICT : (P.vineAir > 0 ? .97 : AIRCTL);
+    const maxvx = P.vineAir > 0 ? 18 : MAXVX * hasteK;
     P.vx = Math.max(-maxvx, Math.min(maxvx, P.vx));
     P.vy += GRAV;
   }
@@ -1236,6 +1350,24 @@ function step(){
     }
   }
 
+  /* —— 月灵花彩蛋：必须挂在藤蔓上才能摘 —— */
+  for(const e of EGGS){
+    if(G.cards.includes(e.card)) continue;
+    if((P.bind || P.vineAir > 0) && Math.hypot(P.x - e.x, P.y - e.y) < 62){
+      G.cards.push(e.card);
+      award("moon_flower");
+      if(G.cards.length >= 3) award("moon_cards");
+      floatText(e.x, e.y - 46, "月灵花 · 彩蛋", "#ffd98a");
+      burst(e.x, e.y, 46, "#cfe8ff", 5);
+      burst(e.x, e.y, 26, "#ffd98a", 3);
+      SFX.gem();
+      addLog(`月灵花 · ${CARDS[e.card].name} —— 收入卡牌收藏。`);
+      saveGame();
+      openCard(e.card, true);
+      break;
+    }
+  }
+
   /* —— Boss：月之王 —— */
   stepBoss();
 
@@ -1282,7 +1414,7 @@ function step(){
   texts = texts.filter(t => t.life > 0);
 
   const tx = Math.max(0, Math.min(WORLD_W - W, P.x - W*.42));
-  const ty = Math.max(0, Math.min(WORLD_H - H, P.y - H*.58));
+  const ty = Math.max(0, Math.min(WORLD_H - H, P.y - H*.52));
   camX += (tx - camX) * .09; camY += (ty - camY) * .09;
   G.shake = Math.max(0, G.shake - .5);
   G.hitFlash = Math.max(0, G.hitFlash - .04);
@@ -1593,9 +1725,11 @@ function drawShops(){
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y-30, 62, 0, 6.28); ctx.fill();
     }
     const hasStall = SHOP_IMG.complete && SHOP_IMG.naturalWidth > 0;
+    let stallH = 0;
     if(hasStall){
-      // 生图杂货铺精灵（340×250），底边略沉入站台面
-      const dw = 116, dh = dw * SHOP_IMG.naturalHeight / SHOP_IMG.naturalWidth;
+      // 正面杂货铺精灵：底边略沉入站台面
+      const dw = 124, dh = dw * SHOP_IMG.naturalHeight / SHOP_IMG.naturalWidth;
+      stallH = dh;
       ctx.drawImage(SHOP_IMG, x - dw/2, y - dh + 6, dw, dh);
     } else {
     // 立柱
@@ -1627,10 +1761,10 @@ function drawShops(){
     }
     // 招牌
     ctx.fillStyle = "rgba(223,234,255,.9)"; ctx.font = "12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("🥕 " + s.name, x, hasStall ? y - 92 : y - 70);
+    ctx.fillText("🥕 " + s.name, x, hasStall ? y - stallH - 6 : y - 70);
     if(near){
       ctx.fillStyle = "rgba(255,217,138,.95)"; ctx.font = "11px 'Segoe UI',sans-serif";
-      ctx.fillText("E 逛商店", x, hasStall ? y - 107 : y - 84);
+      ctx.fillText("E 逛杂货铺", x, hasStall ? y - stallH - 20 : y - 84);
     }
     ctx.restore();
   }
@@ -1716,10 +1850,10 @@ function drawEnemies(){
     ctx.save();
     if(e.hitT > 0 && Math.floor(e.hitT/2) % 2) ctx.globalAlpha = .5;
     if(e.type === "slime"){
-      const sq = 1 + Math.sin(e.t*6)*.12;
+      const sq = 1 + Math.sin(e.t*2.6)*.14;    // 慢速呼吸：先拉高，再压扁
       const img = ENEMY_IMG.slime;
       if(img.complete && img.naturalWidth){
-        const dw = 42, dh = dw * img.naturalHeight / img.naturalWidth;
+        const dw = 46, dh = dw * img.naturalHeight / img.naturalWidth;
         ctx.save();
         if(e.dir < 0) ctx.scale(-1, 1), ctx.translate(-2*x, 0);   // 面向翻转
         ctx.translate(x, (e.baseY != null ? e.baseY - camY : y + 14));   // 平台顶面（屏幕坐标）
@@ -1740,17 +1874,17 @@ function drawEnemies(){
       }
     }
     else if(e.type === "moth"){
-      const img = ENEMY_IMG.moth;
+      const img = (Math.floor(e.t * 5) % 2) ? ENEMY_IMG.mothB : ENEMY_IMG.mothA;   // 双帧交替扇翅
       const flap = Math.sin(e.t*14)*.5;
       if(e.dive > 0){
         ctx.strokeStyle = "rgba(232,244,255,.5)"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(x - e.dvx*4, y - e.dvy*4); ctx.lineTo(x, y); ctx.stroke();
       }
       if(img.complete && img.naturalWidth){
-        const dw = 52, dh = dw * img.naturalHeight / img.naturalWidth;
+        const dw = 60, dh = dw * img.naturalHeight / img.naturalWidth;
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(flap*.1);
+        ctx.translate(x, y + Math.sin(e.t*2.1)*1.5);
+        ctx.rotate(flap*.04);
         ctx.drawImage(img, -dw/2, -dh/2, dw, dh);
         ctx.restore();
       } else {
@@ -1793,19 +1927,29 @@ function drawEnemies(){
       ctx.strokeStyle = "rgba(159,200,235,.22)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(x, by - 1, 18, 4.5, 0, 0, 6.28); ctx.stroke();
       if(pop > .02){
-        const hMax = 30;
-        for(let i = -1; i <= 1; i++){
-          const bx = x + i * 12;
-          const hh = hMax * pop * (i === 0 ? 1 : .74);
-          const grd = ctx.createLinearGradient(0, by - hh, 0, by);
-          grd.addColorStop(0, "#c8d8ea"); grd.addColorStop(.45, "#7d94b6"); grd.addColorStop(1, "#33445f");
-          ctx.fillStyle = grd;
-          ctx.beginPath();
-          ctx.moveTo(bx - 7.5, by);
-          ctx.lineTo(bx, by - hh);
-          ctx.lineTo(bx + 7.5, by);
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "rgba(230,244,255,.3)"; ctx.lineWidth = 1; ctx.stroke();
+        const img = SPIKE_IMG;
+        if(img.complete && img.naturalWidth){
+          const dw = 44, dh = dw * img.naturalHeight / img.naturalWidth;
+          const GY = 4;                                  // 底部埋入地面 4px，避免晶簇看起来悬空
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x - dw/2 - 2, by + GY - dh - 10, dw + 4, dh + 10); ctx.clip();
+          ctx.drawImage(img, x - dw/2, by + GY - dh * pop, dw, dh);
+          ctx.restore();
+        } else {
+          const hMax = 30;
+          for(let i = -1; i <= 1; i++){
+            const bx = x + i * 12;
+            const hh = hMax * pop * (i === 0 ? 1 : .74);
+            const grd = ctx.createLinearGradient(0, by - hh, 0, by);
+            grd.addColorStop(0, "#c8d8ea"); grd.addColorStop(.45, "#7d94b6"); grd.addColorStop(1, "#33445f");
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.moveTo(bx - 7.5, by);
+            ctx.lineTo(bx, by - hh);
+            ctx.lineTo(bx + 7.5, by);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "rgba(230,244,255,.3)"; ctx.lineWidth = 1; ctx.stroke();
+          }
         }
         if(pop < .5){
           ctx.fillStyle = "rgba(170,190,215,.35)";
@@ -1816,6 +1960,77 @@ function drawEnemies(){
       }
     }
 ctx.restore();
+  }
+}
+function drawEggs(){
+  for(const e of EGGS){
+    if(G.cards.includes(e.card)) continue;
+    const x = e.x - camX, y = e.y - camY;
+    if(x < -90 || x > W + 90) continue;
+    const bob = Math.sin(G.playTime*2 + e.card*2.1) * 5;
+    const cy = y + bob;
+    // 柔光
+    const g = ctx.createRadialGradient(x, cy, 2, x, cy, 48);
+    g.addColorStop(0, "rgba(190,230,255,.30)");
+    g.addColorStop(.55, "rgba(150,200,255,.10)");
+    g.addColorStop(1, "rgba(150,200,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, 48, 0, 6.28); ctx.fill();
+    // 环绕月尘
+    for(let i = 0; i < 12; i++){
+      const a = G.playTime*1.1 + i*0.5236;
+      const r = 30 + Math.sin(G.playTime*2 + i*1.7)*7;
+      const px = x + Math.cos(a)*r, py = cy + Math.sin(a)*r*0.5;
+      ctx.fillStyle = i % 3 === 0 ? "rgba(255,217,138,.9)" : "rgba(190,230,255,.85)";
+      const sz = i % 4 === 0 ? 3 : 2;
+      ctx.fillRect(px - sz/2, py - sz/2, sz, sz);
+    }
+    // 花体
+    if(EGG_IMG.complete && EGG_IMG.naturalWidth){
+      const dw = 44, dh = dw * EGG_IMG.naturalHeight / EGG_IMG.naturalWidth;
+      ctx.save();
+      ctx.translate(x, cy);
+      ctx.rotate(Math.sin(G.playTime*1.4 + e.card)*.07);
+      ctx.drawImage(EGG_IMG, -dw/2, -dh/2, dw, dh);
+      ctx.restore();
+    }
+    // 靠近对应藤蔓时的提示
+    const an = ANCHORS[e.anchor];
+    if(an){
+      const ax = an.x - camX, ay = an.y - camY;
+      if(!P.bind && Math.hypot(P.x - an.x, P.y - an.y) < 260){
+        ctx.save();
+        ctx.fillStyle = "rgba(255,217,138,.9)";
+        ctx.font = "11px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Q 上藤 · 荡到对侧按 S 弹起", ax, ay - 34);
+        ctx.restore();
+      }
+      if(P.bind === an && (P.vine || 0) < .05){
+        ctx.save();
+        ctx.fillStyle = "rgba(190,230,255,.9)";
+        ctx.font = "11px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("按住 S 下压 · 松手沿藤弹起", ax, ay + 30);
+        ctx.restore();
+      }
+    }
+    // 靠近花时的操作提示
+    if(!P.bind && P.vineAir <= 0 && Math.hypot(P.x - e.x, P.y - e.y) < 340){
+      ctx.save();
+      ctx.fillStyle = "rgba(255,217,138,.85)";
+      ctx.font = "10px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Q 上藤 · 荡到对侧按 S 弹起", x, cy - 34);
+      ctx.restore();
+    }
+  }
+  // 藤蔓蓄力环
+  if(P.bind && (P.vine || 0) > .02){
+    const px = P.x - camX, py = P.y - camY;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,217,138," + (.35 + P.vine*.55) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(px, py, 20 + P.vine*10, -Math.PI/2, -Math.PI/2 + P.vine*6.283);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 function drawProjectiles(){
@@ -2098,6 +2313,7 @@ function render(){
   drawSeals();
   drawPortal();
   drawBoss();
+  drawEggs();
   drawEnemies();
   drawAutoTarget();
   drawProjectiles();
@@ -2167,7 +2383,7 @@ function updateHint(){
     const c = nearChest();
     const s = nearSeal();
     if(sh) t = `E 打开 ${sh.name}`;
-    else if(c) t = "E 开启月宝匣";
+    else if(c) t = "E 开启月光宝匣";
     else if(s) t = G.shards >= s.cost ? `E 唤醒 ${s.name}` : `${s.name} 需要 ${s.cost} 碎片（你有 ${G.shards}）`;
     else if(nearAnchor()) t = "Q 束缚藤蔓锚点";
     else if(P.x < 900) t = "安全区——练习：SPACE 跳 / 空中再按二段跳 / SHIFT 冲刺";
@@ -2204,6 +2420,86 @@ function togglePause(force){
   if(G.paused) renderPage();
 }
 document.getElementById("resumeBtn").onclick = () => togglePause(false);
+/* ---------------- 月灵花卡牌 ---------------- */
+const cardModal = document.getElementById("cardModal");
+const card3d = document.getElementById("card3d");
+let cardAnim = null;
+function stopCardAnim(){ if(cardAnim){ clearInterval(cardAnim); cardAnim = null; } }
+function drawCardText(cv, card, shown){
+  const x = cv.getContext("2d");
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.textAlign = "left"; x.textBaseline = "middle";
+  x.fillStyle = "#2a2438";
+  x.font = "20px 'Songti SC','SimSun','Noto Serif SC',serif";
+  const titleW = x.measureText(card.name).width;
+  x.fillText(card.name, (cv.width - titleW)/2, 26);
+  x.font = "18px 'Songti SC','SimSun','Noto Serif SC',serif";
+  const n = card.lines.length;
+  const total = card.lines.reduce((a, l) => a + l.length, 0);
+  let k = 0;
+  for(let i = 0; i < n; i++){
+    const line = card.lines[i];
+    const wLine = x.measureText(line).width;
+    const sx = (cv.width - wLine)/2;
+    for(let j = 0; j < line.length; j++, k++){
+      if(shown != null && k >= shown) continue;
+      x.fillText(line[j], sx + j*18, 66 + i*32);
+    }
+  }
+  // 出处
+  if(shown == null || shown >= total){
+    x.fillStyle = "#5c4a34";
+    x.font = "12px 'Songti SC','SimSun','Noto Serif SC',serif";
+    const sw = x.measureText(card.source || "").width;
+    x.fillText(card.source || "", (cv.width - sw)/2, 196);
+  }
+  // 朱印（打完字后出现）
+  if(shown == null || shown >= total){
+    x.fillStyle = "#a83232";
+    x.fillRect(cv.width - 34, cv.height - 34, 20, 20);
+    x.fillStyle = "#f6e7d0";
+    x.font = "13px 'Songti SC','SimSun',serif";
+    x.fillText("月", cv.width - 26, cv.height - 23);
+  }
+  // 硬边像素字（轻阈值，保留笔画）
+  const id = x.getImageData(0, 0, cv.width, cv.height), d = id.data;
+  for(let i = 3; i < d.length; i += 4) d[i] = d[i] > 40 ? 255 : 0;
+  x.putImageData(id, 0, 0);
+}
+function openCard(i, isNew){
+  const c = CARDS[i];
+  if(!c) return;
+  document.getElementById("cardArt").src = c.art;
+  const cv = document.getElementById("cardText");
+  document.getElementById("cardNew").style.display = isNew ? "block" : "none";
+  cardModal.classList.add("show");
+  G.cardOpen = true;
+  // 打字机：逐字浮现
+  stopCardAnim();
+  const total = c.lines.reduce((a, l) => a + l.length, 0);
+  let shown = 0;
+  drawCardText(cv, c, 0);
+  cardAnim = setInterval(() => {
+    shown++;
+    drawCardText(cv, c, shown);
+    if(shown >= total) stopCardAnim();
+  }, 55);
+}
+function closeCard(){
+  stopCardAnim();
+  cardModal.classList.remove("show");
+  G.cardOpen = false;
+  card3d.style.transform = "";
+}
+cardModal.onclick = closeCard;
+card3d.onmousemove = ev => {
+  const r = card3d.getBoundingClientRect();
+  const dx = (ev.clientX - (r.left + r.width/2)) / (r.width/2 || 1);
+  const dy = (ev.clientY - (r.top + r.height/2)) / (r.height/2 || 1);
+  card3d.style.transform = `rotateY(${dx*7}deg) rotateX(${-dy*6}deg)`;
+};
+card3d.onmouseleave = () => { card3d.style.transform = ""; };
+
 function renderPage(){
   if(curTab === "log"){
     document.getElementById("panelTitle").textContent = "日 志";
@@ -2220,7 +2516,7 @@ function renderPage(){
     const slots = [...G.inv];
     while(slots.length < 8) slots.push(null);
     html += `<div class="inv-grid">` + slots.map(i => {
-      if(!i) return `<div class="inv-card empty"><div class="ic">·</div><h4>空</h4><p>月宝匣与杂货铺里也许藏着什么。</p></div>`;
+      if(!i) return `<div class="inv-card empty"><div class="ic">·</div><h4>空</h4><p>月光宝匣与杂货铺里也许藏着什么。</p></div>`;
       let act = "";
       if(i.kind === "weapon")
         act = i.id === eq ? `<span class="eqOn">✔ 装备中</span>` : `<button class="act" data-act="equip" data-id="${i.id}">装备</button>`;
@@ -2239,6 +2535,19 @@ function renderPage(){
       if(b.dataset.act === "equip") equipWeapon(b.dataset.id);
       else usePotion();
       renderPage();
+    });
+  } else if(curTab === "cards"){
+    document.getElementById("panelTitle").textContent = "卡 牌 收 藏";
+    page.innerHTML = `<div class="cardGrid">` + CARDS.map((c, i) => {
+      const got = G.cards.includes(i);
+      return `<div class="cardSlot ${got ? "got" : "lock"}" data-card="${i}">
+        <div class="cardBox"><img class="cardImg" src="${c.art}" alt=""></div>
+        <span class="cardName">${got ? c.name : "未寻得"}</span>
+        <div class="cardNum">${String(i+1).padStart(2,"0")} / 03</div>
+      </div>`;
+    }).join("") + `</div><p class="cardTip">在藤蔓上按 Q 摆动，寻找三朵月灵花。</p>`;
+    page.querySelectorAll(".cardSlot.got").forEach(el => {
+      el.onclick = () => openCard(+el.dataset.card, false);
     });
   } else if(curTab === "settings"){
     document.getElementById("panelTitle").textContent = "设 置";
@@ -2282,7 +2591,7 @@ function renderPage(){
       <div class="jrow"><span>生命</span><b>${P.hp} / ${P.maxHp}</b></div>
       <div class="jnote">「蓝夜之下，遗迹沉睡；月兔的脚印，是光的形状。」<br><br>
       A/D 移动 · SPACE 跳/二段跳（披风滑翔）· O 攻击（远程自动索敌）· TAB 换武器 · ESC 主菜单<br>
-      SHIFT 冲刺 · Q 藤蔓束缚 · F 护罩(3🥕/10s) · E 交互/商店 · TAB 背包·装备/设置</div>
+      SHIFT 冲刺 · Q 藤蔓束缚 · F 护罩(3🥕/10s) · E 交互/杂货铺 · TAB 背包·装备/设置</div>
       <div class="setGroup">🏆 成就 · ${achvUnlocked.size} / ${ACHIEVES.length}</div>
       ${ACHIEVES.map(a => `<div class="achv ${achvUnlocked.has(a.id) ? "on" : ""}">${achvUnlocked.has(a.id) ? "🏆" : "🔒"} ${a.name}<span>${a.desc}</span></div>`).join("")}`;
   }
@@ -2391,6 +2700,9 @@ const ACHIEVES = [
   {id:"potion5",     name:"悬壶济世",   desc:"累计使用 5 瓶生命药水"},
   {id:"shop3",       name:"挥金如土",   desc:"在杂货铺购买 3 件商品"},
   {id:"boss",        name:"弑王之人",   desc:"击败月之王"},
+  {id:"moon_flower", name:"月灵初拾",   desc:"摘下第一朵月灵花"},
+  {id:"moon_cards",  name:"三花聚月",   desc:"集齐三张月宫故事卡牌"},
+  {id:"vine_spring", name:"一弹冲天",   desc:"在藤蔓上按 S 蓄力弹射"},
   {id:"win",         name:"月门已开",   desc:"完成旅程回家"},
 ];
 const ACHV_KEY = "moonruins_achv_v1";
@@ -2430,8 +2742,8 @@ document.getElementById("startBtn").onclick = () => {
   SFX.gem();
   addLog("你在月痕广场醒来。蓝夜的遗迹在星光下泛着微光。");
   addLog("传闻：三座月之封印沉睡在遗迹深处，集齐月光碎片即可唤醒它们。");
-  addLog("月宝匣散落在路上——里面可能有武器和装备。按 E 开启。");
-  addLog("右边的月痕杂货铺收胡萝卜——药水与武器，明码标价。");
+  addLog("月光宝匣散落在路上——里面可能有武器和装备。按 E 开启。");
+  addLog("右边的杂货铺收胡萝卜——药水与武器，明码标价。");
   addLog("旅程会自动存档——下次开场可以「继续旅程」。");
   updateHUD();
 };
@@ -2464,7 +2776,7 @@ function saveGame(){
       playTime: G.playTime, shards: G.shards, gems: G.gems, carrots: G.carrots,
       kills: G.kills, deaths: G.deaths, carrotsTotal: G.carrotsTotal,
       potionsUsed: G.potionsUsed, buys: G.buys, shieldUsed: G.shieldUsed,
-      seals: G.seals.slice(), log: G.log.slice(0, 20),
+      seals: G.seals.slice(), log: G.log.slice(0, 20), cards: G.cards.slice(),
       inv: G.inv, weapons: G.weapons.slice(), wIndex: G.wIndex,
       chests: CHESTS.map(c => c.opened),
       sealsDone: SEALS.map(s => s.done),
@@ -2489,6 +2801,7 @@ function loadGame(){
     G.kills = d.kills|0; G.deaths = d.deaths|0; G.carrotsTotal = d.carrotsTotal|0;
     G.potionsUsed = d.potionsUsed|0; G.buys = d.buys|0; G.shieldUsed = d.shieldUsed|0;
     G.seals = d.seals.slice();
+    G.cards = (d.cards || []).filter(i => i >= 0 && i < CARDS.length);
     G.log = (d.log || []).map(l => ({t: l.t, text: l.text, fresh: false}));
     G.inv = d.inv || []; G.weapons = d.weapons || ["sword"]; G.wIndex = d.wIndex|0;
     d.chests.forEach((v, i) => CHESTS[i].opened = v);
@@ -2511,7 +2824,7 @@ function loadGame(){
     (d.patches || []).forEach((v, i) => { if(PATCHES[i]){ PATCHES[i].ready = v.ready; PATCHES[i].t = v.t; } });
     parts.length = 0; texts.length = 0; projs.length = 0;
     camX = Math.max(0, Math.min(WORLD_W - W, P.x - W*.42));
-    camY = Math.max(0, Math.min(WORLD_H - H, P.y - H*.58));
+    camY = Math.max(0, Math.min(WORLD_H - H, P.y - H*.52));
     updateHUD();
     return true;
   }catch(e){ return false; }

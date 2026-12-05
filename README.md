@@ -15,8 +15,9 @@
 - 👑 **Boss 战·月之王**：三阶段（环扫弹幕 → 召唤卫士 → 狂暴俯冲）
 - 💾 **自动存档**：localStorage 持久化，开场可「继续旅程」
 - 🏆 **12 枚成就** + ⚙️ **设置菜单**（音量 / 震动 / 特效 / 辅助模式：变速·无敌·减伤）
-- 🎨 **全套 AI 生图素材**：主角奔跑序列（内嵌）、立绘、杂货铺、宝箱两态、三种小怪、月之王 Boss、采集物/藤蔓锚点/平台贴图
-- 🌙 **梦核 UI**：全屏包裹式边框（雾层 / 颗粒噪点 / 柔光内晕 / 暗角），HUD 保持极简，无额外卡片与动效
+- 🎨 **全套 AI 生图素材**：主角奔跑序列（内嵌）、立绘、杂货铺、月光宝匣两态、小怪与月石地刺、月之王 Boss、采集物/藤蔓锚点/平台贴图
+- 🌸 **月灵花彩蛋**：花悬在 3 处藤蔓锚点上方的天空：Q 上藤摇荡，按住 S 下压蓄力、松手或蓄满向上弹起摘取；摘到弹出月宫故事卡牌（嫦娥奔月 / 玉兔捣药 / 吴刚伐桂），可在「卡牌收藏」页放大观赏，卡面悬停有 3D 律动
+- 🌙 **梦核 UI**：生图像素边框（雾层 / 颗粒噪点 / 柔光内晕 / 暗角），HUD 保持极简，无额外卡片与动效
 - 📦 **极简架构**：全部游戏逻辑约 1700 行，一个 HTML 文件搞定
 
 ## 🎮 操作
@@ -30,7 +31,7 @@
 | `ESC` | 主菜单（旅程 / 日志 / 背包·装备 / 设置） |
 | `SHIFT` | 冲刺 |
 | `Q` | 藤蔓束缚（摆荡中再按松手） |
-| `E` | 交互 / 开宝箱 / 逛商店 |
+| `E` | 交互 / 开月光宝匣 / 逛杂货铺 |
 | `F` | 护罩（3 🥕 / 10 秒免疫） |
 | `H` | 喝生命药水 |
 
@@ -42,18 +43,22 @@
 |---|---|
 | `index.html` 内嵌 | 小兔 4 帧奔跑序列图（data URI，双击 file:// 也可用） |
 | `assets/rabbit-stand-small.png` | 小兔立绘（开场标题界面） |
-| `assets/shop-stall-small.png` | 月痕杂货铺摊位 |
-| `assets/asset-chest-flat-closed.png / asset-chest-flat-open.png` | 月宝箱：纯平面前视两态（底边贴平台，开启后渐隐 2 秒） |
+| `assets/asset-shop-front.png` | 杂货铺：正面平视像素图（月青/象牙雨棚 + 青铜包边 + 胡萝卜与药水） |
+| `assets/asset-chest-flat-closed.png / asset-chest-flat-open.png` | 月光宝匣：纯平面前视两态（底边贴平台，开启后渐隐 2 秒） |
 | `assets/asset-turret-idle.png / asset-turret-charge.png` | 石卫炮塔：待机 / 充能预警 |
 | `assets/asset-turret-bullet.png` | 石卫弹幕（粉色能量弹，朝飞行方向旋转） |
 | `assets/asset-seal-off.png / asset-seal-on.png` | 月之封印：沉睡 / 点亮 |
-| `assets/asset-enemy-slime.png` / `enemy-moth.png` | 史莱姆 / 飞蛾（石头地刺为场景程序绘制，靠近冒头） |
+| `assets/asset-enemy-slime.png / asset-moth-a.png / asset-moth-b.png / asset-spike.png` | 像素小怪：月脂史莱姆 / 月蛾双帧扇翅 / 月光石地刺（靠近冒头） |
+| `assets/asset-title.png / asset-credit.png` | 边框标题「月兔遗迹」与版权字「@yueyue」（像素字生图切图） |
+| `assets/asset-frame.webp` | 月下遗迹边框 v3（像素风，四边全包、四角月纹青铜镶角、霜藤月花，中心透明；顶中「月兔遗迹」与左下「@yueyue」为生图像素字叠图，HUD 全避让） |
 | `assets/boss-moon-king-small.png` | 月之王 Boss（悬浮起伏 + 阶段变色光环） |
 | `assets/asset-orb-moonlight.png / asset-orb-boss.png` | 月光法球 / 月之王法球 |
 | `assets/asset-item-*.png` | 商品与背包图标（药水 / 武器 / 袋子 / 靴子 / 护符 / 披风） |
 | `assets/platform-stone.png / platform-glass.png / platform-vine.png` | 遗迹石台 / 玻璃桥 / 藤蔓台贴图 |
 | `assets/asset-pickup-shard.png / asset-pickup-carrot.png / asset-pickup-gem.png` | 月光碎片 / 胡萝卜 / 星辉宝石 |
 | `assets/asset-anchor-vine.png` | 藤蔓锚点（Q 束缚目标） |
+| `assets/asset-moonlaurel.png` | 月灵花彩蛋（粒子环绕的可摘取花体） |
+| `assets/asset-card-*.png` | 月宫故事卡牌画：嫦娥奔月 / 玉兔捣药 / 吴刚伐桂 / 卡背（像素化 400×320） |
 
 > 素材引用带 `?v=` 版本参数，替换图片后无需清缓存即可生效。
 
