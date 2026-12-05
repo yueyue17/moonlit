@@ -40,18 +40,20 @@
 
 | 文件 | 用途 |
 |---|---|
-| `index.html` 内嵌 | 小兔 4 帧奔跑序列图（data URI 内嵌，双击 file:// 打开也能生效） |
-| `assets/rabbit-stand-small.png` | 小兔立绘（开场标题界面，与新奔跑序列同风格） |
-| `assets/shop-stall-small.png` | 月痕杂货铺摊位（地图内商店外观） |
-| `assets/asset-chest-front-closed.png` / `asset-chest-front-open.png` | 月宝箱正面低饱和两态（底边自动吸附平台顶，开启后打开立绘渐显 2 秒） |
-| `assets/enemy-slime.png` / `enemy-moth.png` / `enemy-shroom.png` | 史莱姆 / 飞蛾 / 蘑菇怪（石卫炮台仍为程序绘制） |
-| `assets/boss-moon-king-small.png` | 月之王 Boss（悬浮起伏 + 阶段变色光环 + 顶部血条） |
-| `assets/asset-orb-moonlight.png` / `asset-orb-boss.png` | 月光法球 / 月之王法球（弹道精灵，旋转 + 光晕） |
-| `assets/asset-item-*.png` | 商品与背包图标（生命/迅捷/力量药水、星辉匕首、月痕长刀、胡萝卜短剑） |
-| `assets/platform-stone.png` / `platform-glass.png` / `platform-vine.png` | 遗迹石台 / 玻璃桥 / 藤蔓台贴图（按碰撞矩形拉伸绘制） |
-| `assets/asset-pickup-shard.png` / `asset-pickup-carrot.png` / `asset-pickup-gem.png` | 月光碎片 / 胡萝卜 / 星辉宝石（地图采集物精灵） |
-| `assets/asset-anchor-vine.png` | 藤蔓锚点（藤环 + 锚形，Q 束缚目标） |
-| `assets/asset-chest-front-closed.png` / `asset-chest-front-open.png` | 宝箱正面低饱和两态（关闭 / 打开渐隐 2 秒） |
+| `index.html` 内嵌 | 小兔 4 帧奔跑序列图（data URI，双击 file:// 也可用） |
+| `assets/rabbit-stand-small.png` | 小兔立绘（开场标题界面） |
+| `assets/shop-stall-small.png` | 月痕杂货铺摊位 |
+| `assets/asset-chest-flat-closed.png / asset-chest-flat-open.png` | 月宝箱：纯平面前视两态（底边贴平台，开启后渐隐 2 秒） |
+| `assets/asset-turret-idle.png / asset-turret-charge.png` | 石卫炮塔：待机 / 充能预警 |
+| `assets/asset-turret-bullet.png` | 石卫弹幕（粉色能量弹，朝飞行方向旋转） |
+| `assets/asset-seal-off.png / asset-seal-on.png` | 月之封印：沉睡 / 点亮 |
+| `assets/asset-enemy-slime.png` / `enemy-moth.png` | 史莱姆 / 飞蛾（石头地刺为场景程序绘制，靠近冒头） |
+| `assets/boss-moon-king-small.png` | 月之王 Boss（悬浮起伏 + 阶段变色光环） |
+| `assets/asset-orb-moonlight.png / asset-orb-boss.png` | 月光法球 / 月之王法球 |
+| `assets/asset-item-*.png` | 商品与背包图标（药水 / 武器 / 袋子 / 靴子 / 护符 / 披风） |
+| `assets/platform-stone.png / platform-glass.png / platform-vine.png` | 遗迹石台 / 玻璃桥 / 藤蔓台贴图 |
+| `assets/asset-pickup-shard.png / asset-pickup-carrot.png / asset-pickup-gem.png` | 月光碎片 / 胡萝卜 / 星辉宝石 |
+| `assets/asset-anchor-vine.png` | 藤蔓锚点（Q 束缚目标） |
 
 > 素材引用带 `?v=` 版本参数，替换图片后无需清缓存即可生效。
 

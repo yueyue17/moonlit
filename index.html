@@ -350,12 +350,11 @@ if(RABBIT_SRC){
 
 /* 生图场景素材（assets/ 相对路径，本地与 GitHub Pages 均可用） */
 const SHOP_IMG  = new Image(); SHOP_IMG.src  = "assets/shop-stall-small.png?v=2";
-const CHEST_IMG  = new Image(); CHEST_IMG.src  = "assets/asset-chest-front-closed.png?v=6";
-const CHEST_OPEN_IMG = new Image(); CHEST_OPEN_IMG.src = "assets/asset-chest-front-open.png?v=6";
+const CHEST_IMG  = new Image(); CHEST_IMG.src  = "assets/asset-chest-flat-closed.png?v=8";
+const CHEST_OPEN_IMG = new Image(); CHEST_OPEN_IMG.src = "assets/asset-chest-flat-open.png?v=8";
 const ENEMY_IMG = {
-  slime:  (() => { const i = new Image(); i.src = "assets/enemy-slime.png?v=2";  return i; })(),
+  slime:  (() => { const i = new Image(); i.src = "assets/asset-enemy-slime.png?v=8";  return i; })(),
   moth:   (() => { const i = new Image(); i.src = "assets/enemy-moth.png?v=2";   return i; })(),
-  shroom: (() => { const i = new Image(); i.src = "assets/enemy-shroom.png?v=2"; return i; })(),
 };
 const BOSS_IMG = new Image(); BOSS_IMG.src = "assets/boss-moon-king-small.png?v=2";
 const ORB_P_IMG = new Image(); ORB_P_IMG.src = "assets/asset-orb-moonlight.png?v=4";   // 法杖弹幕
@@ -384,6 +383,13 @@ PICKUP_IMG.shard.src  = "assets/asset-pickup-shard.png?v=5";
 PICKUP_IMG.carrot.src = "assets/asset-pickup-carrot.png?v=5";
 PICKUP_IMG.gem.src    = "assets/asset-pickup-gem.png?v=5";
 const ANCHOR_IMG = new Image(); ANCHOR_IMG.src = "assets/asset-anchor-vine.png?v=5";
+const TURRET_IMG = { idle: new Image(), charge: new Image() };
+TURRET_IMG.idle.src   = "assets/asset-turret-idle.png?v=8";
+TURRET_IMG.charge.src = "assets/asset-turret-charge.png?v=8";
+const SEAL_IMG = { off: new Image(), on: new Image() };
+SEAL_IMG.off.src = "assets/asset-seal-off.png?v=8";
+SEAL_IMG.on.src  = "assets/asset-seal-on.png?v=8";
+const BULLET_IMG = new Image(); BULLET_IMG.src = "assets/asset-turret-bullet.png?v=8";
 const PLAT_IMG = { stone: new Image(), glass: new Image(), vine: new Image() };
 PLAT_IMG.stone.src = "assets/platform-stone.png?v=4";
 PLAT_IMG.glass.src = "assets/platform-glass.png?v=4";
@@ -515,10 +521,16 @@ const ANCHORS = [
   {x:3900, y:720}, {x:4470, y:580}, {x:5050, y:540},
 ];
 const SEALS = [
-  {x:3200, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
-  {x:4660, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
+  {x:3320, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
+  {x:4790, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
   {x:5540, y:522,  name:"折射月封印", sub:"Seal of Refraction", cost:24, done:false, glow:0},
 ];
+for(const s of SEALS){                        // 封印底边吸附所在平台顶面
+  let best = null;
+  for(const pl of PLATFORMS)
+    if(s.x > pl.x && s.x < pl.x + pl.w && pl.y >= s.y - 6 && (best === null || pl.y < best)) best = pl.y;
+  s.baseY = best === null ? s.y + 30 : best;
+}
 const PORTAL = {x:6140, y:400, active:false, t:0};
 const CHECKPOINTS = [
   {x:200,  y:1410, on:true,  name:"月痕广场"},
@@ -574,6 +586,72 @@ const SHOPS = [
 ];
 function scatter(type, pts){ return pts.map(([x,y]) => ({x, y, type, taken:false, bob:Math.random()*6.28})); }
 /* 敌人掉落的胡萝卜：向下寻落到最近的平台顶，避免悬在半空拿不到 */
+/* 地图去重叠：采集物自动避让大件物件（宝箱/封印/炮塔/商店/敌人） */
+function declutterPickups(){
+  const blockers = [];
+  for(const c of CHESTS) blockers.push({x: c.x, y: c.baseY ?? c.y, r: 46});
+  for(const s of SEALS)  blockers.push({x: s.x, y: s.baseY ?? (s.y + 30), r: 54});
+  for(const s of SHOPS)  blockers.push({x: s.x, y: s.y, r: 60});
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    const by = e.baseY ?? e.y;
+    blockers.push({x: e.x, y: by, r: e.type === "sentinel" ? 50 : 30});
+  }
+  const SELF = 26;
+  // 多轮水平推开，直到不再相压（垂直方向不动，避免频繁改落点）
+  for(let pass = 0; pass < 4; pass++){
+    let moved = false;
+    for(const p of PICKUPS){
+      if(p.taken) continue;
+      for(const b of blockers){
+        const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
+        const need = b.r + SELF;
+        if(d < need){
+          const push = need - d + 6;
+          const dirx = Math.abs(dx) < 8 ? (p.x >= b.x ? 1 : -1) : (dx > 0 ? 1 : -1);
+          p.x += dirx * push;
+          moved = true;
+        }
+      }
+    }
+    if(!moved) break;
+  }
+  // 采集物之间也拉开
+  for(let i = 0; i < PICKUPS.length; i++){
+    const a = PICKUPS[i];
+    if(a.taken) continue;
+    for(let j = i + 1; j < PICKUPS.length; j++){
+      const b = PICKUPS[j];
+      if(b.taken) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      if(d < 34){
+        const k = (34 - d) / 2 + 1;
+        const dirx = Math.abs(b.x - a.x) > 2 ? (b.x > a.x ? 1 : -1) : 1;
+        a.x -= dirx * k;
+        b.x += dirx * k;
+      }
+    }
+  }
+  // 兜底：仍与大件相压的悬浮物（碎片/宝石）向上让位
+  for(const p of PICKUPS){
+    if(p.taken || p.type === "carrot") continue;
+    for(const b of blockers){
+      const d = Math.hypot(p.x - b.x, p.y - b.y);
+      if(d < b.r + SELF){
+        p.y -= (b.r + SELF - d) * .75 + 6;
+        break;
+      }
+    }
+  }
+  // 胡萝卜被推开后重新落到最近平台顶，避免悬空
+  for(const p of PICKUPS){
+    if(p.taken || p.type !== "carrot") continue;
+    let best = null;
+    for(const pl of PLATFORMS)
+      if(p.x > pl.x && p.x < pl.x + pl.w && pl.y >= p.y - 90 && (best === null || pl.y < best)) best = pl.y;
+    if(best !== null) p.y = best - 14;
+  }
+}
 function dropCarrots(e, n){
   for(let i = 0; i < n; i++){
     const x = e.x + (Math.random()-.5)*44;
@@ -606,21 +684,21 @@ const PATCHES = [
   {x:5640, y:570,  ready:true, t:0},
 ];
 /* 敌人：四种类型，四种攻击方式
-   slime 月泥（巡逻接触） / moth 幽光蝶（俯冲） / sentinel 石卫（远程弹幕） / shroom 刺菇（固定陷阱） */
+   slime 月泥（巡逻接触） / moth 幽光蝶（俯冲） / sentinel 石卫（远程弹幕） / spike 石地刺（靠近冒头） */
 const ENEMIES = [
   {type:"slime",    x:1650, y:1302, minX:1480, maxX:1920, hp:2, alive:true, t:0, dir:1},
-  {type:"slime",    x:3150, y:972,  minX:3070, maxX:3330, hp:2, alive:true, t:2, dir:-1},
-  {type:"slime",    x:4580, y:732,  minX:4520, maxX:4800, hp:3, alive:true, t:4, dir:1},
+  {type:"slime",    x:3150, y:972,  minX:3070, maxX:3240, hp:2, alive:true, t:2, dir:-1},
+  {type:"slime",    x:4550, y:732,  minX:4520, maxX:4680, hp:3, alive:true, t:4, dir:1},
   {type:"moth",     x:2500, y:980,  bx:2500, by:980, hp:2, alive:true, t:0,  dive:0},
   {type:"moth",     x:3300, y:900,  bx:3300, by:900, hp:2, alive:true, t:2,  dive:0},
   {type:"moth",     x:4700, y:640,  bx:4700, by:640, hp:3, alive:true, t:4,  dive:0},
-  {type:"sentinel", x:4300, y:800,  hp:3, alive:true, t:0,  cd:120},
-  {type:"sentinel", x:5560, y:540,  hp:3, alive:true, t:3,  cd:60},
-  {type:"shroom",   x:1500, y:1310, hp:1, alive:true, t:0},
-  {type:"shroom",   x:2100, y:1150, hp:1, alive:true, t:1},
-  {type:"shroom",   x:3420, y:1062, hp:1, alive:true, t:2},
-  {type:"shroom",   x:3680, y:982,  hp:1, alive:true, t:3},
-  {type:"shroom",   x:5430, y:562,  hp:1, alive:true, t:4},
+  {type:"sentinel", x:4460, y:800,  hp:3, alive:true, t:0,  cd:120},
+  {type:"sentinel", x:5660, y:540,  hp:3, alive:true, t:3,  cd:60},
+  {type:"spike",    x:1500, y:1310, hp:1, alive:true, t:0, popT:0},
+  {type:"spike",    x:2100, y:1150, hp:1, alive:true, t:1, popT:0},
+  {type:"spike",    x:3420, y:1062, hp:1, alive:true, t:2, popT:0},
+  {type:"spike",    x:3680, y:982,  hp:1, alive:true, t:3, popT:0},
+  {type:"spike",    x:5430, y:562,  hp:1, alive:true, t:4, popT:0},
 ];
 
 const ENEMY_ORIGIN_COUNT = ENEMIES.length;    // 存档基准（召唤物不计）
@@ -630,6 +708,7 @@ for(const e of ENEMIES){                      // 地面敌人底边吸附所在�
   for(const pl of PLATFORMS)
     if(e.x > pl.x && e.x < pl.x + pl.w && pl.y >= e.y - 6 && (best === null || pl.y < best)) best = pl.y;
   e.baseY = best === null ? e.y + 14 : best;
+  if(e.type === "spike") e.y = e.baseY - 10;    // 地刺判定中心贴地
 }
 const PICKUP_ORIGIN_COUNT = PICKUPS.length;   // 存档基准（战斗掉落不计）
 
@@ -859,11 +938,11 @@ function damageEnemy(e, dmg, dir){
   SFX.hit();
   if(e.hp <= 0){
     e.alive = false; SFX.kill();
-    burst(e.x, e.y, 26, e.type === "sentinel" ? "#9fb8d8" : "#d98fa8", 4);
+    burst(e.x, e.y, 26, (e.type === "sentinel" || e.type === "spike") ? "#9fb8d8" : "#d98fa8", 4);
     G.kills++; award("first_blood"); if(G.kills >= 20) award("slayer20");
     G.shards += e.type === "sentinel" ? 3 : 2;
     floatText(e.x, e.y - 20, "+" + (e.type === "sentinel" ? 3 : 2) + " 月光碎片", "#ffd98a");
-    const dropTable = {shroom:1, slime:2, moth:3, sentinel:4};   // 越强的敌人掉得越多
+    const dropTable = {spike:1, slime:2, moth:3, sentinel:4};   // 越强的敌人掉得越多
     const drops = dropTable[e.type] || 2;
     dropCarrots(e, drops);
     floatText(e.x, e.y - 38, `+${drops} 🥕`, "#ffb36b");
@@ -1147,8 +1226,13 @@ function step(){
       }
       if(touchEnemy(e, 30)) hurt(1, Math.sign(P.x - e.x) || 1);
     }
-    else if(e.type === "shroom"){
-      if(touchEnemy(e, 24)) hurt(1, Math.sign(P.x - e.x) || 1);
+    else if(e.type === "spike"){
+      // 地刺：玩家靠近时冒头（带预警），离开后缩回
+      const near = Math.abs(P.x - e.x) < 78 && Math.abs((P.y + 10) - (e.baseY || e.y)) < 64;
+      e.popT = e.popT || 0;
+      if(near) e.popT = Math.min(1, e.popT + .16);
+      else     e.popT = Math.max(0, e.popT - .05);
+      if(e.popT > .55 && touchEnemy(e, 22)) hurt(1, Math.sign(P.x - e.x) || 1);
     }
   }
 
@@ -1331,19 +1415,22 @@ function drawSeals(){
       ctx.fillStyle = g; ctx.fillRect(x-95, y-95, 190, 190);
       if(Math.random() < .2) parts.push({x:s.x+(Math.random()-.5)*46, y:s.y, vx:0, vy:-.9, life:.9, color:"#bfe6ff", size:2});
     }
-    // 祭坛底座
-    ctx.fillStyle = "#22355c";
-    ctx.beginPath(); ctx.ellipse(x, y+24, 40, 10, 0, 0, 6.28); ctx.fill();
-    // 菱形封印石
-    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
-    const sz = 20 + (s.done ? Math.sin(G.playTime*3)*1.5 : 0);
-    const sg = ctx.createLinearGradient(-sz, -sz, sz, sz);
-    if(s.done){ sg.addColorStop(0, "#9fd8ff"); sg.addColorStop(1, "#ffd98a"); }
-    else { sg.addColorStop(0, "#3a5078"); sg.addColorStop(1, "#2b3f63"); }
-    ctx.fillStyle = sg;
-    roundRect(-sz/1.4, -sz/1.4, sz*1.43, sz*1.43, 4); ctx.fill();
-    ctx.strokeStyle = "rgba(230,244,255,.55)"; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.restore();
+    // 祭坛 + 封印石（生图精灵：点亮前后两态）
+    const simg = s.done ? SEAL_IMG.on : SEAL_IMG.off;
+    if(simg.complete && simg.naturalWidth){
+      const sw = 72, sh = sw * simg.naturalHeight / simg.naturalWidth;
+      const bob = s.done ? Math.sin(G.playTime*3 + s.x)*2 : 0;
+      const sby = (s.baseY != null ? s.baseY - camY : y + 30);
+      ctx.drawImage(simg, x - sw/2, sby - sh + bob, sw, sh);
+    } else {
+      ctx.fillStyle = "#22355c";
+      ctx.beginPath(); ctx.ellipse(x, y+24, 40, 10, 0, 0, 6.28); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI/4);
+      const sz = 20;
+      ctx.fillStyle = s.done ? "#9fd8ff" : "#3a5078";
+      roundRect(-sz/1.4, -sz/1.4, sz*1.43, sz*1.43, 4); ctx.fill();
+      ctx.restore();
+    }
     // 光环
     ctx.strokeStyle = s.done ? "rgba(255,217,138,.8)" : "rgba(143,208,255,.3)";
     ctx.beginPath(); ctx.arc(x, y, 26 + Math.sin(G.playTime*2 + s.x)*3, 0, 6.28); ctx.stroke();
@@ -1435,6 +1522,7 @@ function drawBoss(){
   ctx.fillText(`月之王 · 阶段 ${BOSS.phase} · ${Math.max(0, BOSS.hp)}/${BOSS.maxHp}`, W/2, by + 27);
 }
 function drawCheckpoints(){
+  return;   // 小旗子已移除（检查点逻辑保留，复活点仍然生效）
   for(const cp of CHECKPOINTS){
     const x = cp.x - camX, y = cp.y - camY;
     if(x < -60 || x > W + 60) continue;
@@ -1473,7 +1561,7 @@ function drawChests(){
     if(CHEST_IMG.complete && CHEST_IMG.naturalWidth){
       const img = c.opened ? CHEST_OPEN_IMG : CHEST_IMG;
       if(img.complete && img.naturalWidth){
-        const dw = c.opened ? 50 : 44, dh = dw * img.naturalHeight / img.naturalWidth;
+        const dw = c.opened ? 54 : 48, dh = dw * img.naturalHeight / img.naturalWidth;
         if(c.opened) ctx.globalAlpha = Math.max(0, 1 - openT / 2);
         ctx.drawImage(img, x - dw/2, y - dh, dw, dh);       // 底边贴平台顶
         ctx.globalAlpha = 1;
@@ -1680,60 +1768,61 @@ function drawEnemies(){
       }
     }
     else if(e.type === "sentinel"){
-      ctx.fillStyle = "#3a5078";
-      roundRect(x - 16, y - 26, 32, 46, 6); ctx.fill();
-      ctx.fillStyle = "#2b3f63";
-      roundRect(x - 20, y + 14, 40, 10, 4); ctx.fill();   // 底座
-      // 独眼（发射前约 0.5 秒充能预警）
       const charging = e.cd < 30 && e.cd > 0;
-      const blink = charging ? .45 + .55*Math.abs(Math.sin(G.playTime*12)) : ((e.t % 4) < 3.6 ? 1 : .15);
-      const eyeR = charging ? 10 + (30 - e.cd)*.18 : 9;
-      const g = ctx.createRadialGradient(x, y - 10, 1, x, y - 10, eyeR);
-      g.addColorStop(0, `rgba(255,157,184,${blink})`); g.addColorStop(1, "rgba(255,157,184,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 10, eyeR, 0, 6.28); ctx.fill();
-      ctx.fillStyle = `rgba(255,190,205,${blink})`;
-      ctx.beginPath(); ctx.arc(x, y - 10, 3.4, 0, 6.28); ctx.fill();
-      // 炮管朝玩家
-      const a = Math.atan2(P.y - e.y, P.x - e.x);
-      ctx.strokeStyle = "#55719f"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(x, y - 8);
-      ctx.lineTo(x + Math.cos(a)*18, y - 8 + Math.sin(a)*18); ctx.stroke();
-    }
-    else if(e.type === "shroom"){
-      const img = ENEMY_IMG.shroom;
+      const img = charging ? TURRET_IMG.charge : TURRET_IMG.idle;
+      const by = e.baseY != null ? e.baseY - camY : y + 14;
       if(img.complete && img.naturalWidth){
-        const dw = 40, dh = dw * img.naturalHeight / img.naturalWidth;
-        ctx.save();
-        if(e.dir < 0) ctx.scale(-1, 1), ctx.translate(-2*x, 0);
-        ctx.translate(x, (e.baseY != null ? e.baseY - camY : y + 12));
-        ctx.drawImage(img, -dw/2, -dh, dw, dh);
-        ctx.restore();
+        const dw = 60, dh = dw * img.naturalHeight / img.naturalWidth;
+        ctx.drawImage(img, x - dw/2, by - dh, dw, dh);      // 底座贴平台顶
       } else {
-        const yy = (e.baseY != null ? e.baseY - camY : y + 12) - 12;
-        const g = ctx.createLinearGradient(x, yy - 18, x, yy);
-        g.addColorStop(0, "#e88aa8"); g.addColorStop(1, "#a84a6a");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, yy, 14, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#f2d8e0";
-        ctx.beginPath(); ctx.arc(x - 5, yy - 9, 2.4, 0, 6.28); ctx.arc(x + 4, yy - 12, 1.8, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#d8c8d0"; ctx.fillRect(x - 5, yy, 10, 12);
-        // 尖刺提示
-        ctx.strokeStyle = "rgba(255,150,180,.8)"; ctx.lineWidth = 1.6;
-        for(let i = 0; i < 5; i++){
-          const a = Math.PI*.15 + i*Math.PI*.175;
-          ctx.beginPath(); ctx.moveTo(x + Math.cos(a)*14, yy + Math.sin(a)*-14);
-          ctx.lineTo(x + Math.cos(a)*19, yy + Math.sin(a)*-19); ctx.stroke();
+        ctx.fillStyle = "#3a5078";
+        roundRect(x - 16, y - 26, 32, 46, 6); ctx.fill();
+        ctx.fillStyle = "#2b3f63";
+        roundRect(x - 20, y + 14, 40, 10, 4); ctx.fill();
+        const blink = charging ? .45 + .55*Math.abs(Math.sin(G.playTime*12)) : ((e.t % 4) < 3.6 ? 1 : .15);
+        ctx.fillStyle = `rgba(255,190,205,${blink})`;
+        ctx.beginPath(); ctx.arc(x, y - 10, 6, 0, 6.28); ctx.fill();
+      }
+    }
+    else if(e.type === "spike"){
+      const by = e.baseY != null ? e.baseY - camY : y + 12;
+      const pop = e.popT || 0;
+      // 地面裂痕（常驻提示）
+      ctx.fillStyle = "rgba(8,14,30,.5)";
+      ctx.beginPath(); ctx.ellipse(x, by - 1, 18, 4.5, 0, 0, 6.28); ctx.fill();
+      ctx.strokeStyle = "rgba(159,200,235,.22)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(x, by - 1, 18, 4.5, 0, 0, 6.28); ctx.stroke();
+      if(pop > .02){
+        const hMax = 30;
+        for(let i = -1; i <= 1; i++){
+          const bx = x + i * 12;
+          const hh = hMax * pop * (i === 0 ? 1 : .74);
+          const grd = ctx.createLinearGradient(0, by - hh, 0, by);
+          grd.addColorStop(0, "#c8d8ea"); grd.addColorStop(.45, "#7d94b6"); grd.addColorStop(1, "#33445f");
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.moveTo(bx - 7.5, by);
+          ctx.lineTo(bx, by - hh);
+          ctx.lineTo(bx + 7.5, by);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(230,244,255,.3)"; ctx.lineWidth = 1; ctx.stroke();
+        }
+        if(pop < .5){
+          ctx.fillStyle = "rgba(170,190,215,.35)";
+          for(const sd of [-1, 1]){
+            ctx.beginPath(); ctx.arc(x + sd*16, by - 3, 3.2*(1-pop*2), 0, 6.28); ctx.fill();
+          }
         }
       }
     }
-    ctx.restore();
+ctx.restore();
   }
 }
 function drawProjectiles(){
   for(const pr of projs){
     const x = pr.x - camX, y = pr.y - camY;
-    const img = pr.from === "p" ? ORB_P_IMG : (pr.boss ? ORB_B_IMG : null);
-    const core = pr.from === "p" ? "159,216,255" : (pr.boss ? "201,160,255" : "201,106,138");
+    const img = pr.from === "p" ? ORB_P_IMG : (pr.boss ? ORB_B_IMG : BULLET_IMG);
+    const core = pr.from === "p" ? "159,216,255" : (pr.boss ? "201,160,255" : "255,120,170");
     // 底色光晕（精灵加载后作为柔光，替换时也不丢可读性）
     const gr = ctx.createRadialGradient(x, y, 1, x, y, 11);
     gr.addColorStop(0, "rgba(255,255,255,.95)");
@@ -1742,11 +1831,17 @@ function drawProjectiles(){
     ctx.fillStyle = gr;
     ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.28); ctx.fill();
     if(img && img.complete && img.naturalWidth){
-      const sp = pr.from === "p" ? 26 : 30;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(G.playTime * (pr.from === "p" ? 4 : -3));
-      ctx.drawImage(img, -sp/2, -sp/2, sp, sp);
+      if(pr.from === "p" || pr.boss){
+        const sp = pr.from === "p" ? 26 : 30;
+        ctx.rotate(G.playTime * (pr.from === "p" ? 4 : -3));
+        ctx.drawImage(img, -sp/2, -sp/2, sp, sp);
+      } else {
+        ctx.rotate(Math.atan2(pr.vy, pr.vx));               // 子弹朝飞行方向
+        const sp = 30;
+        ctx.drawImage(img, -sp/2, -sp/2, sp, sp);
+      }
       ctx.restore();
     } else {
       ctx.fillStyle = pr.color;
@@ -2438,6 +2533,7 @@ function loop(){
   requestAnimationFrame(loop);
 }
 loadSettings();
+declutterPickups();
 let _hasSave = false;
 try{ _hasSave = !!localStorage.getItem(SAVE_KEY); }catch(e){}
 if(_hasSave) document.getElementById("continueBtn").style.display = "inline-block";
