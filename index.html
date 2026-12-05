@@ -284,7 +284,7 @@
       <p>打开月宝匣获得武器装备，在<b style="color:var(--gold)">背包 · 装备</b>页一键换装，<b style="color:var(--gold)">唤醒三座封印，点亮回家的传送门</b>。</p>
       <div class="keys">
         <span class="key"><b>A / D</b>移动</span><span class="key"><b>SPACE</b>跳跃 / 二段跳</span>
-        <span class="key"><b>W</b>攻击 · 远程自动索敌</span><span class="key"><b>TAB</b>切换武器</span>
+        <span class="key"><b>O</b>攻击 · 远程自动索敌</span><span class="key"><b>TAB</b>切换武器</span>
         <span class="key"><b>H</b>喝药水</span><span class="key"><b>SHIFT</b>冲刺</span>
         <span class="key"><b>Q</b>藤蔓束缚</span><span class="key"><b>F</b>护罩 · 3🥕</span>
         <span class="key"><b>E</b>交互 / 商店</span>
@@ -477,7 +477,7 @@ addEventListener("keydown", e => {
   if(!keys[e.code]) pressed[e.code] = true;
   keys[e.code] = true;
   if(G.paused || !G.started || G.won) return;
-  if(e.code === "KeyW") tryAttack();            // W 攻击
+  if(e.code === "KeyO") tryAttack();            // O 攻击
   if(e.code === "Tab") switchWeapon();          // TAB 换武器
   if(e.code === "KeyQ") tryBind();
   if(e.code === "KeyE") tryInteract();
@@ -522,7 +522,7 @@ const ANCHORS = [
 ];
 const SEALS = [
   {x:3320, y:942,  name:"晓月封印", sub:"Seal of Dawn",   cost:0,  done:false, glow:0},
-  {x:4790, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
+  {x:4665, y:702,  name:"藤月封印", sub:"Seal of Vines",  cost:12, done:false, glow:0},
   {x:5540, y:522,  name:"折射月封印", sub:"Seal of Refraction", cost:24, done:false, glow:0},
 ];
 for(const s of SEALS){                        // 封印底边吸附所在平台顶面
@@ -543,7 +543,7 @@ const CHESTS = [
   {x:700,  y:1212, item:"staff", opened:false},  // 600,1250 平台
   {x:1580, y:1292, item:"bag",   opened:false},  // 1450 石台
   {x:2500, y:812,  item:"cape",  opened:false},  // 2450 高枝
-  {x:4320, y:792,  item:"boots", opened:false},  // 4250 玻璃桥
+  {x:4290, y:792,  item:"boots", opened:false},  // 4250 玻璃桥
   {x:6000, y:432,  item:"amulet",opened:false},  // 5950 门台（原 x5900 悬在台缘外，几乎够不到）
 ];
 for(const c of CHESTS){                       // 宝箱底边吸附到所在平台顶面
@@ -554,7 +554,7 @@ for(const c of CHESTS){                       // 宝箱底边吸附到所在平�
 }
 const ITEM_DEFS = {
   sword:    {icon:"🥕", name:"胡萝卜短剑", desc:"最初的伙伴——一根特别硬的胡萝卜。", kind:"weapon"},
-  staff :   {icon:"🪄", name:"月光法杖", desc:"按 W 发射星辉弹，自动锁定敌人与 Boss。TAB 切换武器。", kind:"weapon"},
+  staff :   {icon:"🪄", name:"月光法杖", desc:"按 O 发射星辉弹，自动锁定敌人与 Boss。TAB 切换武器。", kind:"weapon"},
   dagger:   {icon:"✨", name:"星辉匕首", desc:"攻速极快的近战匕首，贴身缠斗的好伙伴。", kind:"weapon"},
   moonblade:{icon:"🌙", name:"月痕长刀", desc:"沉重而锋利，一击可斩碎最硬的月泥。", kind:"weapon"},
   potion:   {icon:"🧪", name:"生命药水", desc:"月光凝成的露水，使用后回复 2 点生命（H）。", kind:"use"},
@@ -688,11 +688,11 @@ const PATCHES = [
 const ENEMIES = [
   {type:"slime",    x:1650, y:1302, minX:1480, maxX:1920, hp:2, alive:true, t:0, dir:1},
   {type:"slime",    x:3150, y:972,  minX:3070, maxX:3240, hp:2, alive:true, t:2, dir:-1},
-  {type:"slime",    x:4550, y:732,  minX:4520, maxX:4680, hp:3, alive:true, t:4, dir:1},
+  {type:"slime",    x:4545, y:732,  minX:4510, maxX:4590, hp:3, alive:true, t:4, dir:1},
   {type:"moth",     x:2500, y:980,  bx:2500, by:980, hp:2, alive:true, t:0,  dive:0},
   {type:"moth",     x:3300, y:900,  bx:3300, by:900, hp:2, alive:true, t:2,  dive:0},
   {type:"moth",     x:4700, y:640,  bx:4700, by:640, hp:3, alive:true, t:4,  dive:0},
-  {type:"sentinel", x:4460, y:800,  hp:3, alive:true, t:0,  cd:120},
+  {type:"sentinel", x:4375, y:800,  hp:3, alive:true, t:0,  cd:120},
   {type:"sentinel", x:5660, y:540,  hp:3, alive:true, t:3,  cd:60},
   {type:"spike",    x:1500, y:1310, hp:1, alive:true, t:0, popT:0},
   {type:"spike",    x:2100, y:1150, hp:1, alive:true, t:1, popT:0},
@@ -1015,7 +1015,7 @@ function openChest(c){
   giveItem(c.item, null, null, null, null, true);   // 收获只在宝箱上方展示一次
   const cdef = ITEM_DEFS[c.item];
   if(cdef) floatText(c.x, c.y - 36, `${cdef.icon} ${cdef.name}`, "#ffd98a");   // 宝箱上方同步展示收获
-  if(c.item === "staff") addLog("按 W 发射星辉弹——会自动锁定附近的敌人与 Boss；TAB 切换武器。");
+  if(c.item === "staff") addLog("按 O 发射星辉弹——会自动锁定附近的敌人与 Boss；TAB 切换武器。");
   if(c.item === "amulet"){
     P.maxHp = 7; P.hp = Math.min(P.maxHp, P.hp + 2); SFX.heal(); updateHearts();
   }
@@ -1838,7 +1838,7 @@ function drawProjectiles(){
         ctx.rotate(G.playTime * (pr.from === "p" ? 4 : -3));
         ctx.drawImage(img, -sp/2, -sp/2, sp, sp);
       } else {
-        ctx.rotate(Math.atan2(pr.vy, pr.vx));               // 子弹朝飞行方向
+        ctx.rotate(Math.atan2(pr.vy, pr.vx) - 2.43);        // 子弹朝飞行方向（贴图头朝 139°，补偿）
         const sp = 30;
         ctx.drawImage(img, -sp/2, -sp/2, sp, sp);
       }
@@ -2281,7 +2281,7 @@ function renderPage(){
       <div class="jrow"><span>武器</span><b>${curWeaponDef().icon} ${curWeaponDef().name}</b></div>
       <div class="jrow"><span>生命</span><b>${P.hp} / ${P.maxHp}</b></div>
       <div class="jnote">「蓝夜之下，遗迹沉睡；月兔的脚印，是光的形状。」<br><br>
-      A/D 移动 · SPACE 跳/二段跳（披风滑翔）· W 攻击（远程自动索敌）· TAB 换武器 · ESC 主菜单<br>
+      A/D 移动 · SPACE 跳/二段跳（披风滑翔）· O 攻击（远程自动索敌）· TAB 换武器 · ESC 主菜单<br>
       SHIFT 冲刺 · Q 藤蔓束缚 · F 护罩(3🥕/10s) · E 交互/商店 · TAB 背包·装备/设置</div>
       <div class="setGroup">🏆 成就 · ${achvUnlocked.size} / ${ACHIEVES.length}</div>
       ${ACHIEVES.map(a => `<div class="achv ${achvUnlocked.has(a.id) ? "on" : ""}">${achvUnlocked.has(a.id) ? "🏆" : "🔒"} ${a.name}<span>${a.desc}</span></div>`).join("")}`;
