@@ -1,0 +1,29 @@
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# AI 生图原图（体积大；仓库只保留游戏实际引用的处理后素材）
+assets/rabbit-run.png
+assets/rabbit-stand.png
+assets/shop-stall.png
+assets/chest-states.png
+assets/enemies.png
+assets/rabbit-run-user.png
+assets/boss-moon-king.png
+assets/ark-atlas.png
+assets/ark-platforms.png
+assets/ark-*.png
+assets/ark-items2.png
+assets/ark-items3.png
+
+# 本地保留、不入库（WebP 已替代）
+bg.png
+index.zip

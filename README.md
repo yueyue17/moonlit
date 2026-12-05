@@ -43,7 +43,7 @@
 | `index.html` 内嵌 | 小兔 4 帧奔跑序列图（data URI 内嵌，双击 file:// 打开也能生效） |
 | `assets/rabbit-stand-small.png` | 小兔立绘（开场标题界面，与新奔跑序列同风格） |
 | `assets/shop-stall-small.png` | 月痕杂货铺摊位（地图内商店外观） |
-| `assets/chest-closed.png` / `assets/chest-open.png` | 月宝箱关闭/打开两态（底边自动吸附平台顶，开启后打开立绘渐显 2 秒） |
+| `assets/asset-chest-front-closed.png` / `asset-chest-front-open.png` | 月宝箱正面低饱和两态（底边自动吸附平台顶，开启后打开立绘渐显 2 秒） |
 | `assets/enemy-slime.png` / `enemy-moth.png` / `enemy-shroom.png` | 史莱姆 / 飞蛾 / 蘑菇怪（石卫炮台仍为程序绘制） |
 | `assets/boss-moon-king-small.png` | 月之王 Boss（悬浮起伏 + 阶段变色光环 + 顶部血条） |
 | `assets/asset-orb-moonlight.png` / `asset-orb-boss.png` | 月光法球 / 月之王法球（弹道精灵，旋转 + 光晕） |
@@ -59,7 +59,7 @@
 
 ```
 index.html               全部游戏代码（单文件，无依赖）
-bg.png                   蓝夜遗迹背景（AI 生成）
+assets/bg.webp           蓝夜遗迹背景（WebP，121KB，PNG 原图本地保留）
 assets/                  生图素材（精灵图，见上表）
 ```
 
